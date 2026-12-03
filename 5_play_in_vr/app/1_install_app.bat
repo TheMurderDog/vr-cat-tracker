@@ -1,5 +1,5 @@
 @echo off
-rem Optional, once: installs the Cat Tracker app (a window, a tab in the SteamVR dashboard and a wrist widget) into the
+rem Optional, once: installs the Cat Tracker app (a desktop window) into the
 rem same .venv as the tracker, a few hundred MB. You can run it again. To remove it: pip uninstall PySide6-Essentials
 set "TOP=%~dp0..\.."
 if not exist "%TOP%\.venv\Scripts\python.exe" (

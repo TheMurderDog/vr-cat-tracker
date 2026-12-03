@@ -33,7 +33,7 @@ ApplicationWindow {
                 Item { Layout.preferredHeight: 10 }
                 Repeater {
                     model: [["Home", "Status and controls"], ["Cameras", "What the cameras see"],
-                            ["Marker look", "Colour, size, opacity"], ["Alerts & widget", "Buzz, snooze, map, wrist"],
+                            ["Marker look", "Colour, size, opacity"], ["Alerts", "Buzz, snooze, map"],
                             ["Help", "Logs and folders"]]
                     BigButton {
                         Layout.fillWidth: true
@@ -44,11 +44,6 @@ ApplicationWindow {
                     }
                 }
                 Item { Layout.fillHeight: true }
-                Text {
-                    Layout.fillWidth: true
-                    text: "Also in SteamVR: open the dashboard and pick the cat tab."
-                    color: Theme.muted; font.pixelSize: 13; wrapMode: Text.WordWrap
-                }
             }
         }
 
@@ -65,7 +60,6 @@ ApplicationWindow {
                             anchors.fill: parent; anchors.margins: 20
                             spacing: 16
                             StatusBanner { Layout.fillWidth: true }
-                            CrashNotice { Layout.fillWidth: true }
                             RowLayout {
                                 Layout.fillWidth: true; Layout.fillHeight: true
                                 spacing: 16
@@ -92,7 +86,7 @@ ApplicationWindow {
                                     BigButton { Layout.fillWidth: true; text: "Snapshot"; enabled: backend.connected; onClicked: backend.snapshot() }
                                     BigButton { Layout.fillWidth: true
                                                 text: backend.snoozeButtonText
-                                                hint: backend.snoozed ? backend.snoozeText : "How long: Alerts & widget"
+                                                hint: backend.snoozed ? backend.snoozeText : "How long: Alerts page"
                                                 onClicked: backend.toggleSnooze() }
                                     Rectangle {
                                         Layout.fillWidth: true; radius: 12; color: Theme.panel
@@ -194,7 +188,7 @@ ApplicationWindow {
                 }
             }
 
-            // ---- Alerts & widget ----
+            // ---- Alerts ----
             Loader {  // made only while this page is shown, and dropped when you leave it
                 active: win.page === 3
                 sourceComponent: Component {
@@ -207,7 +201,7 @@ ApplicationWindow {
                             x: 20
                             spacing: 16
                             Item { Layout.preferredHeight: 4 }
-                            Text { text: "Alerts & widget"; color: Theme.text; font.pixelSize: 26; font.weight: Font.Bold }
+                            Text { text: "Alerts"; color: Theme.text; font.pixelSize: 26; font.weight: Font.Bold }
                             Text {
                                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.muted; font.pixelSize: 15
                                 text: "Changes apply straight away while the tracker runs, and are kept in my_data\\app\\app_settings.json. "
@@ -222,13 +216,8 @@ ApplicationWindow {
                             Section { Layout.fillWidth: true; title: "Snooze length"
                                       note: "The Snooze button on the Home page mutes the buzz for this long, for when the cat has settled nearby and you know it. The arrow and the red icon still show, and a small dim sign in the corner of your view reminds you it's snoozed."
                                       SnoozePanel { Layout.fillWidth: true } }
-                            Section { Layout.fillWidth: true; title: "Wrist widget"
-                                      note: "A small panel in VR with the cat at a glance, without opening the dashboard."
-                                      WidgetPanel { Layout.fillWidth: true } }
                             Section { Layout.fillWidth: true; title: "Room map"
                                       MapPanel { Layout.fillWidth: true } }
-                            Section { Layout.fillWidth: true; title: "SteamVR pictures"
-                                      PicturePanel { Layout.fillWidth: true } }
                             Item { Layout.preferredHeight: 20 }
                         }
                     }
@@ -248,7 +237,7 @@ ApplicationWindow {
                                 Layout.fillWidth: true; wrapMode: Text.WordWrap; color: Theme.text; font.pixelSize: 16
                                 text: "Start SteamVR first, then press Start on the Home page. The first time, the tracker asks you to put the "
                                       + "headset on and walk slowly around the room (the anchor): clear the floor first.\n\n"
-                                      + "In VR, open the SteamVR dashboard and choose the cat tab at the bottom. Point with a controller's laser and pull the trigger to press a button.\n\n"
+                                      + "To use this window in VR, open the SteamVR dashboard and pick your desktop.\n\n"
                                       + "A tracker started without the app (the desktop test, a capture) has the cameras: press \"Stop background tracker\", then Start.\n\n"
                                       + "It's a hobby project, not a safety device: the cat's marker shows where the cameras think it is, and it can miss the cat. "
                                       + "See 0_start_here\\DISCLAIMER.md."

@@ -20,7 +20,7 @@ Rectangle {
             width: 22 * s.size; height: width; radius: width / 2
             color: Theme.levelColour(backend.level)
             // a slow blink (two redraws a second) rather than a smooth fade, which would redraw the window
-            // and the VR tab 60 times a second for as long as it lasts
+            // 60 times a second for as long as it lasts
             property bool dim: false
             opacity: dim ? 0.35 : 1
             Timer {

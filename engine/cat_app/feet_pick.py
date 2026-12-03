@@ -5,7 +5,7 @@ room calibration's tracker). Only SteamVR trackers count, not controllers or the
 doesn't get in the way. The result goes to my_data/tracker/feet.json (cat_tracker.feet), which the tracker re-reads
 within a few seconds, so it applies without a restart.
 
-Runs in the app (it already talks to SteamVR for the dashboard tab); the screens show `state` and its `text`.
+Runs in the app, through its SteamVR connection (cat_app.steamvr); the screens show `state` and its `text`.
 """
 
 import time
