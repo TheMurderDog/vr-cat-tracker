@@ -91,6 +91,6 @@ and adds one package to the tracker's `.venv`:
 
 | Package | Used for | License |
 | --- | --- | --- |
-| PySide6-Essentials 6.12.0 (Qt for Python, with the Qt libraries it includes) | the window, the SteamVR dashboard tab and the wrist widget | LGPL-3.0 (also offered under GPL-2.0/GPL-3.0 or a commercial license); installed with pip as separate libraries, not copied into this repository |
+| PySide6-Essentials 6.12.0 (Qt for Python, with the Qt libraries it includes) | the app's desktop window | LGPL-3.0 (also offered under GPL-2.0/GPL-3.0 or a commercial license); installed with pip as separate libraries, not copied into this repository |
 
 The app also uses openvr, numpy and opencv-python from the list above.

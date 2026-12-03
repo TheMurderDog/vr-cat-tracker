@@ -2,7 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 
 // Foot trackers: assign them by waving, so the distance is measured from whichever is closest to the cat, your
-// feet or your headset (cat_tracker.feet). Used on the desktop and (bigger) in the VR tab.
+// feet or your headset (cat_tracker.feet).
 ColumnLayout {
     id: fp
     property real size: 1.0

@@ -8,7 +8,7 @@ there is no window to anchor in. It shows up in SteamVR's Settings > Startup / S
 startup overlay apps, where it can be switched off too.
 
 With the Cat Tracker app installed (5_play_in_vr/app/1_install_app.bat), the tracker runs through cat_app.bridge so the
-app can see it, and the app starts too, with no window: its tab in the SteamVR dashboard. Both close with SteamVR.
+app can see it, and the app's desktop window opens too. Both close with SteamVR.
 (If the app is installed later, the tracker finds it by itself next time: see cat_app.launch.)
 """
 
@@ -76,10 +76,9 @@ def main():
                 "launch_type": "binary",
                 "binary_path_windows": str(pythonw),
                 "arguments": f'"{ui / "autostart.py"}"',
-                "is_dashboard_overlay": True,
-                "action_manifest_path": str(ui / "input" / "actions.json"),
+                "is_dashboard_overlay": True,  # (only so SteamVR can start it: the app shows nothing in VR)
                 "strings": {"en_us": {"name": "Cat Tracker app",
-                                      "description": "The cat tracker's tab in the dashboard, and its wrist widget"}},
+                                      "description": "Opens the cat tracker's desktop window"}},
             })
         MANIFEST.write_text(json.dumps({"source": "builtin", "applications": entries}, indent=2), encoding="utf-8")
         if apps.isApplicationInstalled(APP_KEY) or apps.isApplicationInstalled(UI_KEY):
@@ -90,7 +89,7 @@ def main():
             apps.setApplicationAutoLaunch(UI_KEY, True)
         print(f"Registered. The cat tracker now starts with SteamVR ({' '.join(tracker_args)}).")
         if with_app:
-            print("The Cat Tracker app starts with it: open the SteamVR dashboard and pick the cat tab.")
+            print("The Cat Tracker app's window opens with it.")
         print("Logs are in my_data\\logs\\cat_tracker. To undo: 5_play_in_vr\\start_with_steamvr\\remove_autostart.bat")
         return 0
     finally:

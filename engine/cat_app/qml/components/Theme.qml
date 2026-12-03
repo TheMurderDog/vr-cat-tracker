@@ -1,7 +1,7 @@
 pragma Singleton
 import QtQuick
 
-// Colours and sizes shared by the desktop window and the VR tab.
+// Colours and sizes for the desktop window.
 QtObject {
     readonly property color bg: "#16181d"
     readonly property color panel: "#20242b"

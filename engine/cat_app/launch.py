@@ -6,8 +6,8 @@ SteamVR autostart (cat_tracker.autostart), so the app opens however the tracker 
   python -m cat_app.launch [--background] [--no-app] -- <the tracker's options>
 
 - App installed (PySide6 in .venv): opens the app (or shows the one already running) and runs the tracker
-  through cat_app.bridge, so the app is its window. --background: the app shows only its SteamVR tab, and the
-  tracker's messages go to my_data/logs/cat_app/bridge.log (for pythonw, which has no console).
+  through cat_app.bridge, so the app is its window. --background (started by SteamVR): the app closes with
+  SteamVR, and the tracker's messages go to my_data/logs/cat_app/bridge.log (for pythonw, which has no console).
 - App not installed, or --no-app: runs cat_tracker.run as before, with its own window.
 Imports nothing from Qt, so it works without the app.
 """
@@ -50,8 +50,8 @@ def main(argv=None):
         return run.main()
     open_app(background)
     if not background:
-        print("The Cat Tracker app is its window: Stop and Re-anchor are buttons there (in the SteamVR dashboard's "
-              "cat tab too).\nThe tracker's messages are below. Closing this window stops the tracker.", flush=True)
+        print("The Cat Tracker app is its window: Stop and Re-anchor are buttons there.\n"
+              "The tracker's messages are below. Closing this window stops the tracker.", flush=True)
     sys.argv = ["cat_app.bridge"] + ([] if background else ["--console"]) + ["--"] + tracker
     from cat_app import bridge
     return bridge.main()

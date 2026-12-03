@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Warning distances, the buzz, and snooze. Used on the desktop and (bigger) in the VR tab.
+// Warning distances, the buzz, and snooze.
 ColumnLayout {
     id: ap
     property real size: 1.0

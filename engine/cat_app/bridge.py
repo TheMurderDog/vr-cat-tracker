@@ -408,25 +408,11 @@ def install_hooks():
             STATE["running"] = True
             STATE["cat"]["state"] = state
             STATE["cat"]["pos"] = _list(pos) if pos is not None else None
-            STATE["cat"]["pos_raw"] = to_raw(pos)  # for the wrist widget's arrow
             if state == "hidden":
                 STATE["cat"]["dist"] = None
                 STATE["cat"]["level"] = None
         return pos, state, alpha
     locate.CatTrack.update = track_update
-
-    inv_cache = [None, None]  # raw_to_cam it was worked out from, its inverse
-
-    def to_raw(pos):
-        """Camera space -> SteamVR's raw space (None without an anchor)."""
-        R = REFS["raw_to_cam"]
-        if pos is None or R is None:
-            return None
-        if inv_cache[0] is not R:
-            inv_cache[:] = [R, np.linalg.inv(R)]
-        Ri = inv_cache[1]
-        p = np.asarray(pos, float)[:3]
-        return _list(Ri[:3, :3] @ p + Ri[:3, 3])
 
     m_update, m_kind = alert.Motion.update, alert.Motion.kind
 
