@@ -82,6 +82,41 @@ def test_health_notice_while_waiting():
     h2.detector_waiting(25.0, 25.0)
     assert h2.message(25.0)[0] == "detector_wait", "even the first detection gets a limit"
 
+    assert h2.detector_stuck()
+    h2.detector_waiting(0.0, 26.0)
+    assert not h2.detector_stuck()
+
+
+def _run_module():
+    """cat_tracker.run, with a stand-in for openvr where SteamVR isn't installed (the cloud test machine)."""
+    import types
+    ovr = sys.modules.setdefault("openvr", types.ModuleType("openvr"))
+    if not hasattr(ovr, "error_code"):
+        ovr.error_code = types.SimpleNamespace(OverlayError=type("OverlayError", (Exception,), {}))
+    if getattr(ovr, "__file__", None) is None:  # the stand-in: any other constant reads as a number
+
+        def constant(name):
+            if name.startswith("__"):
+                raise AttributeError(name)
+            return 0
+        ovr.__getattr__ = constant
+    from cat_tracker import run
+    return run
+
+
+def test_log_lines_before_the_first_detection_finishes():
+    """A first detection slower than the 5 s log interval: no pictures and no times yet. That used to stop
+    the tracker (colours of no pictures); now it's one line saying so."""
+    import numpy as np
+    run = _run_module()
+    empty = {"n": 0, "det_ms": [], "views": [], "seen": 0, "how": {}}
+    lines = run.summary_lines(empty, None, ["North", "South"], 5.2, 6.1)
+    assert len(lines) == 1 and "no detection finished" in lines[0] and "6.1 s" in lines[0]
+    pics = [(np.full((16, 16, 3), 100, np.uint8), 0, 0), (np.full((16, 16, 3), 90, np.uint8), 0, 0)]
+    busy = {"n": 10, "det_ms": [30.0] * 10, "views": [2] * 10, "seen": 10, "how": {"triangulated": 10}}
+    lines = run.summary_lines(busy, pics, ["North", "South"], 5.0, 0.0)
+    assert lines[0].startswith("2 detections/s, detector 30.0 ms") and lines[1].startswith("  colours: North")
+
 
 if __name__ == "__main__":
     for name, fn in list(globals().items()):

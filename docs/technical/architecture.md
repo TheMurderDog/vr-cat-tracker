@@ -109,7 +109,7 @@ the app shows "not running" when the status stops changing for 3 seconds. A trac
 **Health.** Inside the tracker, `cat_tracker.health` notices a camera with no new picture for
 `health.camera_stale_s`, detection failing for `health.detector_fail_s`, or one detection still running after
 `health.detector_wait_s`, and shows a notice in VR. Detection runs in its own thread (`cat_tracker.detect_loop`), so
-while another program keeps the graphics card busy the overlays keep following your head with the last position. No marker
+while another program keeps the graphics card busy the overlays keep following your head with the last position (dimmed while the notice is up). No marker
 should only ever mean "no cat", never "the tracker stopped looking".
 
 ## Key design decisions

@@ -145,7 +145,7 @@ health:                     # so that no marker only ever means "no cat", never 
                             # heavy game world, is using the graphics card): suggests lowering its graphics settings or resolution
   gpu_slow_ms: 100          # detection averaging this long over 10 s counts as slow (usually ~30 ms on an RTX 4070 Ti SUPER)
   detector_wait_s: 2.0      # detection runs in its own thread; one still running after this long: a notice in VR that the
-                            # cat's position isn't updating (the marker keeps its last spot meanwhile)
+                            # cat's position isn't updating (the marker keeps its last spot meanwhile, dimmed)
   detector_first_wait_s: 20 # the same for the first detection after starting (the graphics card warms up)
   watchdog: true            # a small separate process (engine\cat_tracker\watchdog.py) that shows "CAT TRACKER STOPPED" in VR and
                             # buzzes the controllers if the tracker crashes, is killed or freezes

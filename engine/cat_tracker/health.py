@@ -69,6 +69,11 @@ class Health:
         """How long the detection now running has been going (0 when none is)."""
         self.det_waiting = float(seconds)
 
+    def detector_stuck(self):
+        """True while the detection now running is past its limit (the "position not updating" notice's)."""
+        limit = self.det_first_wait_s if self.first_det is None else self.det_wait_s
+        return self.det_waiting > limit
+
     def detector_time(self, ms, now):
         """How long one detection took (ms). The hint comes on when the last 10 s average gpu_slow_ms or more,
         and goes off after 30 s back under 60% of that. The first 30 s are skipped (the card warms up)."""
@@ -103,8 +108,7 @@ class Health:
         if self.det_fail_since is not None and now - self.det_fail_since > self.det_fail_s:
             return ("detector", "Cat tracker: detection failing",
                     ["Your pet is NOT being tracked right now.", "See my_data/logs/cat_tracker for the error."])
-        limit = self.det_first_wait_s if self.first_det is None else self.det_wait_s
-        if self.det_waiting > limit:
+        if self.detector_stuck():
             return ("detector_wait", "Cat tracker: position not updating",
                     ["The graphics card is too busy right now.", "The cat marker may show an old spot.",
                      "Lowering your game's graphics settings can help."])

@@ -60,6 +60,21 @@ def colour_report(items, names):
     return "; ".join(out)
 
 
+def summary_lines(stats, items, names, seconds, waiting):
+    """The tracker's 5-second log lines (the colours line is left out until a first detection has finished).
+    A detection slower than the log interval leaves stats empty: that gets its own line, not averages of nothing."""
+    n = max(stats["n"], 1)
+    if not stats["det_ms"]:
+        out = ["no detection finished in the last %.0f s (the one running has taken %.1f s so far)" % (seconds, waiting)]
+    else:
+        out = ["%.0f detections/s, detector %.1f ms | cameras seeing it %.1f/4 | shown %.0f%% of the time | found by %s"
+               % (n / seconds, np.mean(stats["det_ms"]), np.mean(stats["views"]), 100 * stats["seen"] / n,
+                  stats["how"] or "")]
+    if items is not None:
+        out.append("  colours: " + colour_report(items, names))
+    return out
+
+
 def reset_white_balance(cams, cam_cfg, log, names):
     """Turn auto white balance on and off again, then set the temperature. Some UVC drivers keep an
     old white balance (from another program or a previous run) until auto is toggled, while still
@@ -240,7 +255,8 @@ def main():
     def with_button(g):
         if g is not None and vr is not None:
             cv2.rectangle(g, BTN[:2], BTN[2:], (0, 210, 255), -1)
-            cv2.putText(g, "STOP ANCHOR WALK (a)" if walk[0] is not None else "REDO ANCHOR WALK (a)", (BTN[0] + 10, BTN[3] - 13), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
+            label = "STOP ANCHOR WALK (a)" if walk[0] is not None else "REDO ANCHOR WALK (a)"
+            cv2.putText(g, label, (BTN[0] + 10, BTN[3] - 13), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
                         (20, 20, 20), 2, cv2.LINE_AA)
         if g is not None and capturing():  # NO CAT: lit while on (the cat is out of the room)
             on, asking = saver.nocat, saver.asking(time.monotonic())
@@ -486,15 +502,18 @@ def main():
                 t_now = time.monotonic()
                 last_det = min(t_now, max(last_det + det_period, t_now - det_period))
                 unplugged = {i for i, c in enumerate(cams) if getattr(c, "state", "ok") == "unplugged"}
-                detect.submit(look, set(stale) | unplugged)
+                detect.submit(look, (set(stale) | unplugged, t_now))
                 submitted = True
             # detection runs in its own thread (detect_loop.py): a usual one is done within this update; while
             # the graphics card is busy, the marker, arrow and VRChat offset keep following your head meanwhile
             res = detect.take(timeout=0.8 * period if submitted else 0.0)
             health.detector_waiting(detect.waiting(), time.monotonic())
             fresh = res is not None
+            # while a detection is overdue the position may be old: the marker takes the dimmer "last seen" look
+            # (the close warning still uses the last known spot: a late warning costs less than a missing one)
+            stuck = health.detector_stuck()
             if fresh:
-                items, ignore, boxes_all, err, det_ms = res
+                items, (ignore, t_look), boxes_all, err, det_ms = res
                 if err is None:
                     health.detector_ok()
                 else:  # keep running and say so, rather than vanish
@@ -518,7 +537,9 @@ def main():
                         if X2 is not None:
                             X, used, how, picked = X2, used2, how2 + "+weak", picked2
                 now = time.monotonic()
-                pos, state, alpha = track.update(X, now)
+                # the track, its speed and heading go by when these pictures were taken, not when a slow detection
+                # finished (a 6 s detection mustn't look like 6 s of the cat standing still, then a jump)
+                pos, state, alpha = track.update(X, t_look)
                 stats["n"] += 1
                 stats["views"].append(sum(b is not None for b in picked))
                 if state == "seen":
@@ -530,10 +551,10 @@ def main():
                 elif hard is not None and state == "seen":
                     hard(items, picked_strong, picked, X, how_strong, rig, room, intrinsics, bounds, now)
                 if state == "seen":
-                    motion.update(pos, now)
+                    motion.update(pos, t_look)
                 elif state == "hidden":  # a brief "last seen" doesn't restart its sleep timer; gone for good does
-                    motion.update(None, now)
-                heading.update(pos if state == "seen" else None, now, gone=state == "hidden")
+                    motion.update(None, t_look)
+                heading.update(pos if state == "seen" else None, t_look, gone=state == "hidden")
                 if check is not None and walk[0] is None:  # (a walk measures the same thing, and better)
                     if check.on and check.models is None and raw_to_cam is not None and now >= check.next_at:
                         heartbeat.busy(30)  # this step loads the pose model first (a few seconds, once)
@@ -553,7 +574,8 @@ def main():
                 break
             problem = show_health(time.monotonic())
             # a real problem's notice, or the re-anchor one, takes its place
-            show_hint(time.monotonic(), hidden=bool(problem) or walk[0] is not None or (check is not None and check.needs_reanchor))
+            show_hint(time.monotonic(), hidden=bool(problem) or walk[0] is not None
+                      or (check is not None and check.needs_reanchor))
             if vr is not None and cam_to_raw is not None:
                 vr.update_input()
                 M = vr.raw_to_standing()
@@ -583,8 +605,9 @@ def main():
                         buzz_armed = False
                     kind = "close" if close else motion.kind(time.monotonic(), oc) if state == "seen" else "normal"
                     vr.set_image("icon", icons.get({"close": "icon_close", "rest": "icon_rest", "move": "icon_move"}.get(kind, "icon"), icons["icon"]))
-                    vr.place("icon", billboard(p + np.array([0, float(oc.get("icon_lift_m", 0.3)), 0]), hmd_st), alpha)
-                    vr.place("ring", flat(ring), alpha)
+                    a = min(alpha, track.lost_alpha) if stuck else alpha
+                    vr.place("icon", billboard(p + np.array([0, float(oc.get("icon_lift_m", 0.3)), 0]), hmd_st), a)
+                    vr.place("ring", flat(ring), a)
                     # its direction as seen from the headset, so the arrow points at it. None while the headset
                     # isn't tracking (taken off, asleep): close can still come from a foot tracker then
                     d = head_direction(M, hmd, p) if close else None
@@ -618,7 +641,9 @@ def main():
             now = time.monotonic()
             if fresh:
                 loops += 1
-            if fresh and not args.headless and loops % show_every == 0:
+            # while a detection is overdue the window shows its last pictures again each update, so it keeps
+            # answering keys and clicks (and Windows doesn't call it "not responding")
+            if not args.headless and items is not None and ((fresh and loops % show_every == 0) or stuck):
                 banner = {"hidden": "no cat", "seen": "cat", "lost": "cat last seen"}[state]
                 if pos is not None:
                     banner += " at x %.2f  z %.2f  height %.2f m" % (pos[0], pos[2], pos[1])
@@ -704,10 +729,8 @@ def main():
                         start_walk()
 
             if now - last_log > 5:
-                n = max(stats["n"], 1)
-                log.info("%.0f detections/s, detector %.1f ms | cameras seeing it %.1f/4 | shown %.0f%% of the time | found by %s",
-                         n / (now - last_log), np.mean(stats["det_ms"]), np.mean(stats["views"]), 100 * stats["seen"] / n,
-                         stats["how"] or "")
+                lines = summary_lines(stats, items, names, now - last_log, detect.waiting())
+                log.info("%s", lines[0])
                 slow = bool(stats["det_ms"]) and np.mean(stats["det_ms"]) >= 80  # usually ~30 ms
                 if gpu.lib is not None and (slow or now - gpu_logged >= 30):
                     log.info("  graphics card: %s%s", gpu_line(gpu.read()), " (detection slow)" if slow else "")
@@ -720,7 +743,8 @@ def main():
                     log.info("  tripwire: %d early looks (its spot changed between idle detections)",
                              tripwire.wakes - wakes_logged)
                     wakes_logged = tripwire.wakes
-                log.info("  colours: %s", colour_report(items, names))
+                for line in lines[1:]:
+                    log.info("%s", line)
                 from cat_tracker.locate import PARTIAL
                 if PARTIAL["checked"]:
                     log.info("  partial views counted less: %d of %d moments with 3+ cameras", PARTIAL["down"],
