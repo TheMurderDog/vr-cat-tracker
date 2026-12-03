@@ -133,6 +133,19 @@ def verdict(hb, pid, alive, hang_s, now):
     return "ok"
 
 
+def keep_notice(vr, image, T):
+    """Make the watchdog's notice show `image` at T, or hide it when image is None. Called on every check, not
+    only when the verdict changes: SteamVR turns an overlay call down now and then (since PR #24 that's skipped,
+    not raised), and a notice that was turned down once must still appear. Both calls are cheap when nothing
+    changed. True once the overlay is as wanted."""
+    if image is None:
+        vr.place_on_head("watchdog", None, 0)
+        return not vr.overlays["watchdog"]["shown"]
+    ok = vr.set_image("watchdog", image) is not False
+    vr.place_on_head("watchdog", T, 0.95)
+    return ok and vr.overlays["watchdog"]["shown"]
+
+
 def main():
     ap = argparse.ArgumentParser(description="Cat tracker watchdog")
     ap.add_argument("--pid", type=int, required=True)
@@ -185,8 +198,6 @@ def main():
                 if shown != v:
                     log.warning("Tracker %s: showing the notice%s", v,
                                 f" ({describe_exit(proc.exit_code())})" if v == "stopped" else "")
-                    vr.set_image("watchdog", images[v])
-                    vr.place_on_head("watchdog", T, 0.95)
                     if shown is None and not args.no_buzz:
                         vr.buzz_pattern("LRLRLR", 1.5, 0.2, 0.8)
                     shown = v
@@ -197,8 +208,9 @@ def main():
                     break
             elif shown is not None and time.monotonic() - shown_at >= MIN_SHOW_S:  # it came back from a freeze
                 log.info("Tracker responding again")
-                vr.place_on_head("watchdog", None, 0)
                 shown = None
+            # on every check, so a call SteamVR turned down is tried again (both ways: showing and hiding)
+            keep_notice(vr, images[shown] if shown else None, T)
             time.sleep(0.5)
     finally:
         vr.stop()

@@ -79,6 +79,21 @@ def test_place_refused_then_retried():
     assert v.overlays["icon"]["shown"] is False
 
 
+def test_watchdog_notice_retried():
+    from cat_tracker.watchdog import keep_notice
+    v = link()
+    v.overlays["watchdog"] = {"h": 2, "image": "stopped.png", "shown": False}
+    T = np.eye(4)
+    v.ov.fail = 2  # SteamVR turns down the first two calls (the new picture, then the placement)
+    assert keep_notice(v, "frozen.png", T) is False
+    assert keep_notice(v, "frozen.png", T) is True, "the next check shows it after all"
+    assert v.overlays["watchdog"]["image"] == "frozen.png" and v.overlays["watchdog"]["shown"]
+    v.ov.fail = 1
+    assert keep_notice(v, None, T) is False, "a turned-down hide..."
+    assert keep_notice(v, None, T) is True, "...is tried again"
+    assert not v.overlays["watchdog"]["shown"]
+
+
 def test_watchdog_exit_text():
     from cat_tracker.watchdog import describe_exit
     assert "access violation" in describe_exit(0xC0000005)
