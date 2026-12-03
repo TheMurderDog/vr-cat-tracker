@@ -126,11 +126,14 @@ anchor_check:               # while running, every few minutes: is the saved anc
   recheck_s: 20             # while the anchor looks off or unconfirmed, check this often instead, until it's settled
   samples: 20               # head sightings per check (headset on, cameras seeing you)
   window_s: 20              # give up on a check after this long without enough sightings, try again later
-  fix_min_m: 0.03           # off by less than this: fine, nothing to do
+  watch_m: 0.03             # off by more than this: its sightings start a pool (refit_samples), nothing changes yet
+  fix_min_m: 0.05           # off by less than this: fine. One check reads a few cm off with nothing moved (one setup:
+                            # median 22 mm, 1 check in 20 over 50 mm; setups differ), so this sits above that
   fix_max_m: 0.30           # off by up to this, the same way in two checks in a row: shifted quietly to fit (no notice)
   agree_m: 0.04             # how closely those two checks must agree before it shifts
-  refit_samples: 100        # off in a way a shift can't fix: redo the anchor quietly from this many sightings of your
-                            # normal moving around (they must cover anchor.min_spread_m); a notice only if it can't
+  refit_samples: 100        # once this many pooled sightings cover anchor.min_spread_m, they decide: the anchor stays if
+                            # it fits them, or is redone quietly from them; a notice only if neither fits
+  refit_gain_m: 0.008       # redo only when that fits the pool better than the saved anchor by more than this
   max_scatter_m: 0.08       # sightings scattered more than this are ignored (someone else in view, headset not worn)
   image: engine/cat_tracker/assets/anchor_warning.png
 
