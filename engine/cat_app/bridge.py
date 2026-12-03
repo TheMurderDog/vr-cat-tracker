@@ -301,24 +301,33 @@ def install_hooks():
         if name not in STYLED:
             return v_set(self, name, image_path)
         if o.get("src") != str(image_path):
-            o["src"] = str(image_path)
-            v_set(self, name, styled_path(image_path))
-            self.ov.setOverlayWidthInMeters(o["h"], float(width_for(self, name, o)))
+            # src only changes once SteamVR took the picture, so a turned-down one is tried again next update
+            if v_set(self, name, styled_path(image_path)) is not False:
+                try:
+                    self.ov.setOverlayWidthInMeters(o["h"], float(width_for(self, name, o)))
+                    o["src"] = str(image_path)
+                except vrlink.openvr.error_code.OverlayError as e:
+                    self._refused("size " + name, e)
         if name == "icon":
             stem = Path(str(image_path)).stem
             _set(("cat", "kind"), {"cat_close": "close", "cat_rest": "rest", "cat_move": "move"}.get(stem, "normal"))
 
     def restyle_now(self):
         """New colours or sizes from the app: redraw the cat's overlays (on the tracker's own thread)."""
-        STYLE["applied"] = STYLE["version"]
+        version = STYLE["version"]
         for name in STYLED:
             o = self.overlays.get(name)
             if o is None:
                 continue
             p = styled_path(o["src"])
-            self.ov.setOverlayFromFile(o["h"], p)
-            o["image"] = p
-            self.ov.setOverlayWidthInMeters(o["h"], float(width_for(self, name, o)))
+            try:
+                self.ov.setOverlayFromFile(o["h"], p)
+                o["image"] = p
+                self.ov.setOverlayWidthInMeters(o["h"], float(width_for(self, name, o)))
+            except vrlink.openvr.error_code.OverlayError as e:  # left as not applied: the next update tries again
+                self._refused("restyle " + name, e)
+                return
+        STYLE["applied"] = version
 
     def place(self, name, T, alpha):
         if STYLE["applied"] != STYLE["version"]:

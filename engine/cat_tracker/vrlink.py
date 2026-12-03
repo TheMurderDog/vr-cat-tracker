@@ -7,6 +7,7 @@ so dragging or turning the play space never moves its marker away from the real 
 SteamVR must already be running; this attaches to it as an overlay app and never launches it.
 """
 
+import logging
 import math
 import threading
 import time
@@ -16,6 +17,7 @@ import openvr
 
 RAW = openvr.TrackingUniverseRawAndUncalibrated
 STANDING = openvr.TrackingUniverseStanding
+log = logging.getLogger("cat_tracker")
 
 
 def _m44(m34):
@@ -39,6 +41,18 @@ class VRLink:
         self.overlays = {}
         self.input = None
         self.input_lock = threading.Lock()  # the OSC thread reads the sticks while the main loop updates
+        self.refused = {"n": 0, "logged": -1e9}
+
+    def _refused(self, what, e):
+        """SteamVR turned down one overlay call (it does now and then, e.g. OverlayError_RequestFailed while
+        it's busy). Skip it: the next update tries again. Before Nov 27 one of these stopped the tracker.
+        Logged at most once a minute, with a running count."""
+        self.refused["n"] += 1
+        now = time.monotonic()
+        if now - self.refused["logged"] >= 60:
+            log.warning("SteamVR turned down an overlay update (%s, %s); trying again on the next update "
+                        "(%d so far)", what, type(e).__name__, self.refused["n"])
+            self.refused["logged"] = now
 
     def quit_requested(self):
         """True once SteamVR asks overlay apps to close (it's shutting down)."""
@@ -203,38 +217,51 @@ class VRLink:
         return h
 
     def set_image(self, name, image_path):
+        """Show image_path on overlay `name`. False if SteamVR turned it down this time; calling again retries."""
         o = self.overlays[name]
-        if o["image"] != str(image_path):
+        if o["image"] == str(image_path):
+            return True
+        try:
             self.ov.setOverlayFromFile(o["h"], str(image_path))
-            o["image"] = str(image_path)
+        except openvr.error_code.OverlayError as e:
+            self._refused("picture " + name, e)
+            return False
+        o["image"] = str(image_path)
+        return True
 
     def place(self, name, T_standing, alpha):
         """Show overlay `name` at a 4x4 pose in current standing space, or hide it when alpha is 0."""
         o = self.overlays[name]
-        if alpha <= 0:
-            if o["shown"]:
-                self.ov.hideOverlay(o["h"])
-                o["shown"] = False
-            return
-        self.ov.setOverlayTransformAbsolute(o["h"], STANDING, _m34(T_standing))
-        self.ov.setOverlayAlpha(o["h"], float(min(1.0, alpha)))
-        if not o["shown"]:
-            self.ov.showOverlay(o["h"])
-            o["shown"] = True
+        try:
+            if alpha <= 0:
+                if o["shown"]:
+                    self.ov.hideOverlay(o["h"])
+                    o["shown"] = False
+                return
+            self.ov.setOverlayTransformAbsolute(o["h"], STANDING, _m34(T_standing))
+            self.ov.setOverlayAlpha(o["h"], float(min(1.0, alpha)))
+            if not o["shown"]:
+                self.ov.showOverlay(o["h"])
+                o["shown"] = True
+        except openvr.error_code.OverlayError as e:  # "shown" only changes once SteamVR took it: retried next time
+            self._refused("place " + name, e)
 
     def place_on_head(self, name, T_head, alpha):
         """Show overlay `name` at a 4x4 pose relative to the headset (it moves with your head), or hide it."""
         o = self.overlays[name]
-        if alpha <= 0:
-            if o["shown"]:
-                self.ov.hideOverlay(o["h"])
-                o["shown"] = False
-            return
-        self.ov.setOverlayTransformTrackedDeviceRelative(o["h"], openvr.k_unTrackedDeviceIndex_Hmd, _m34(T_head))
-        self.ov.setOverlayAlpha(o["h"], float(min(1.0, alpha)))
-        if not o["shown"]:
-            self.ov.showOverlay(o["h"])
-            o["shown"] = True
+        try:
+            if alpha <= 0:
+                if o["shown"]:
+                    self.ov.hideOverlay(o["h"])
+                    o["shown"] = False
+                return
+            self.ov.setOverlayTransformTrackedDeviceRelative(o["h"], openvr.k_unTrackedDeviceIndex_Hmd, _m34(T_head))
+            self.ov.setOverlayAlpha(o["h"], float(min(1.0, alpha)))
+            if not o["shown"]:
+                self.ov.showOverlay(o["h"])
+                o["shown"] = True
+        except openvr.error_code.OverlayError as e:
+            self._refused("place on head " + name, e)
 
     def stop(self):
         for o in self.overlays.values():
