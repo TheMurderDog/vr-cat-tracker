@@ -145,8 +145,8 @@ def main():
     cc = cfg["cat"]
     dc, lc, fc, oc, al = (cc.get(k, {}) or {} for k in ("detector", "locate", "filter", "overlay", "alert"))
     log, log_file = start_run("cat_tracker", cfg)
-    # if native code (a camera, graphics card or SteamVR library) crashes, Python's own error handling never
-    # runs and the log just ends (Nov 30). This writes where each thread was into the log as it goes down.
+    # if native code (a camera, graphics card or SteamVR library) crashes, Python's own error handling doesn't
+    # get to run and the log just ends (Nov 30). This writes where each thread was into the log as it goes down.
     import faulthandler
     main.crash_file = open(log_file, "a", encoding="utf-8")  # kept open for the whole run
     faulthandler.enable(main.crash_file, all_threads=True)
