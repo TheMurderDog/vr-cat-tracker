@@ -52,6 +52,56 @@ def pid_alive(pid):
         return True
 
 
+# what a tracker's exit code says when it vanished without closing on purpose (Windows codes, shown in hex)
+EXIT_CODES = {
+    0xC0000005: "access violation: a crash inside native code (a camera, graphics or SteamVR library)",
+    0xC0000409: "fast-fail: native code stopped itself (often a graphics or CUDA library)",
+    0xC0000374: "heap corruption inside native code",
+    0xC00000FD: "stack overflow",
+    0xC000013A: "closed from its console window (Ctrl+C or the window's X)",
+    0xC0000142: "it couldn't start (a library failed to load)",
+    1: "a Python error (the tracker's log or bridge.log should have the traceback)",
+}
+
+
+def describe_exit(code):
+    """Readable text for a tracker exit code, e.g. '0xC0000005 (access violation: ...)'."""
+    if code is None:
+        return "exit code unknown"
+    code &= 0xFFFFFFFF
+    text = EXIT_CODES.get(code)
+    shown = f"0x{code:08X}" if code > 0xFFFF else str(code)
+    return f"exit code {shown}" + (f" ({text})" if text else "")
+
+
+class Watched:
+    """The tracker's process, held open from the start so its exit code can still be read after it's gone.
+    Falls back to pid_alive() where that isn't possible."""
+
+    def __init__(self, pid):
+        self.pid, self.h = int(pid), None
+        if os.name == "nt":
+            import ctypes
+            self.k = ctypes.windll.kernel32
+            self.h = self.k.OpenProcess(0x1000, False, self.pid) or None  # PROCESS_QUERY_LIMITED_INFORMATION
+
+    def _code(self):
+        import ctypes
+        code = ctypes.c_ulong()
+        return code.value if self.k.GetExitCodeProcess(self.h, ctypes.byref(code)) else None
+
+    def alive(self):
+        if self.h is None:
+            return pid_alive(self.pid)
+        return self._code() == 259  # STILL_ACTIVE
+
+    def exit_code(self):
+        if self.h is None:
+            return None
+        c = self._code()
+        return None if c == 259 else c
+
+
 def read_heartbeat(path=HEARTBEAT):
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -119,6 +169,7 @@ def main():
     shown = None
     shown_at = 0.0
     hb = None
+    proc = Watched(args.pid)
     try:
         while True:
             if vr.quit_requested():
@@ -126,13 +177,14 @@ def main():
                 break
             vr.update_input()
             hb = steady(read_heartbeat(), hb)
-            v = verdict(hb, args.pid, pid_alive(args.pid), args.hang_s, time.time())
+            v = verdict(hb, args.pid, proc.alive(), args.hang_s, time.time())
             if v == "exit":
                 log.info("The tracker closed normally, or a new one started; done")
                 break
             if v in ("stopped", "frozen"):
                 if shown != v:
-                    log.warning("Tracker %s: showing the notice", v)
+                    log.warning("Tracker %s: showing the notice%s", v,
+                                f" ({describe_exit(proc.exit_code())})" if v == "stopped" else "")
                     vr.set_image("watchdog", images[v])
                     vr.place_on_head("watchdog", T, 0.95)
                     if shown is None and not args.no_buzz:
