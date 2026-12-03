@@ -369,6 +369,8 @@ def main():
     loops = 0
     close = False  # from the last update, used to pick the detection rate
     heartbeat.busy(20)  # the first detections can be slow (the GPU warming up)
+    from cat_tracker.detect_loop import DetectLoop
+    detect = DetectLoop(det)  # detection in its own thread: a busy graphics card doesn't hold everything up
     if vr is not None and hc_.get("watchdog", True):
         start_watchdog(float(hc_.get("hang_s", 3)), bool(al.get("buzz", True)), log)
     clean = False  # set when we stop on purpose; anything else (a crash) leaves the watchdog to warn you
@@ -443,15 +445,16 @@ def main():
                 if tripwire.changed([q[0] if q is not None else None for q in quick]):
                     fresh = True  # its spot changed: look now, not at the next idle tick
                     rate.woke(time.monotonic())  # ...and keep looking at the full rate for a while
-            if fresh:
-                items = [c.latest(rotated=False) for c in cams]
-                stale = health.cameras(items, time.monotonic())
-                light.feed(items)
+            submitted = False
+            if fresh and detect.idle():
+                look = [c.latest(rotated=False) for c in cams]  # this look's pictures (items: the last finished one)
+                stale = health.cameras(look, time.monotonic())
+                light.feed(look)
                 if saver is not None and saver.on and not dim_said[0] and light.early() is not None:  # once, quietly
                     dim_said[0] = time.monotonic()
                     log.info("Light: the room is dim. Capturing works, but labelling will be slower. More light helps.")
                     voice_say("The room is dim. Capturing works, but labelling will be slower. More light helps.")
-                if any(it is None for it in items):  # a camera that hasn't sent its first picture yet
+                if any(it is None for it in look):  # a camera that hasn't sent its first picture yet
                     show_health(time.monotonic())
                     if vr is not None and vr.quit_requested():
                         log.info("SteamVR is closing; stopping")
@@ -468,18 +471,26 @@ def main():
                 # not 8); an early look (the tripwire) starts the beat again from now
                 t_now = time.monotonic()
                 last_det = min(t_now, max(last_det + det_period, t_now - det_period))
-                td = time.perf_counter()
-                try:
-                    boxes_all = det([it[0] for it in items])
+                unplugged = {i for i, c in enumerate(cams) if getattr(c, "state", "ok") == "unplugged"}
+                detect.submit(look, set(stale) | unplugged)
+                submitted = True
+            # detection runs in its own thread (detect_loop.py): a usual one is done within this update; while
+            # the graphics card is busy, the marker, arrow and VRChat offset keep following your head meanwhile
+            res = detect.take(timeout=0.8 * period if submitted else 0.0)
+            health.detector_waiting(detect.waiting(), time.monotonic())
+            fresh = res is not None
+            if fresh:
+                items, ignore, boxes_all, err, det_ms = res
+                if err is None:
                     health.detector_ok()
-                except Exception:  # noqa: BLE001 - keep running and say so, rather than vanish
-                    log.exception("Detection failed")
+                else:  # keep running and say so, rather than vanish
+                    log.error("Detection failed", exc_info=(type(err), err, err.__traceback__))
                     health.detector_failed(time.monotonic())
                     boxes_all = [np.zeros((0, 5)) for _ in items]
-                for i in set(stale) | {i for i, c in enumerate(cams) if getattr(c, "state", "ok") == "unplugged"}:
+                for i in ignore:
                     boxes_all[i] = boxes_all[i][:0]  # an old picture (or an unplugged camera) says nothing now
-                stats["det_ms"].append(1000 * (time.perf_counter() - td))
-                health.detector_time(stats["det_ms"][-1], time.monotonic())
+                stats["det_ms"].append(det_ms)
+                health.detector_time(det_ms, time.monotonic())
                 X, used, how, picked = locate(rig, [b[b[:, 4] >= strong] for b in boxes_all], lc, bounds)
                 how_strong, picked_strong = how, picked
                 ref = X if X is not None else (track.pos if track.state != "hidden" else None)
@@ -726,6 +737,7 @@ def main():
         log.exception("The tracker stopped because of an error")
         raise
     finally:
+        detect.close()
         if clean:
             heartbeat.stopped()  # the watchdog closes quietly; without this it warns you in VR
         if stream is not None:

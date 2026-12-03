@@ -32,6 +32,12 @@ class Health:
         self.busy_since = None
         self.calm_since = None
         self.busy_ms = 0.0           # mean detection time when the hint came on
+        # detection runs in its own thread (detect_loop.py): while one takes longer than detector_wait_s the
+        # marker keeps its last spot, which may be out of date, so a notice says so. Before the first detection
+        # has finished (the card warming up) the limit is detector_first_wait_s.
+        self.det_wait_s = float(hc.get("detector_wait_s", 2.0))
+        self.det_first_wait_s = float(hc.get("detector_first_wait_s", 20.0))
+        self.det_waiting = 0.0
 
     def cameras(self, items, now):
         """items: each camera's latest (frame, t_ns, seq) or None; now: time.monotonic().
@@ -58,6 +64,10 @@ class Health:
         self.det_failures += 1
         if self.det_fail_since is None:
             self.det_fail_since = now
+
+    def detector_waiting(self, seconds, now):
+        """How long the detection now running has been going (0 when none is)."""
+        self.det_waiting = float(seconds)
 
     def detector_time(self, ms, now):
         """How long one detection took (ms). The hint comes on when the last 10 s average gpu_slow_ms or more,
@@ -93,6 +103,11 @@ class Health:
         if self.det_fail_since is not None and now - self.det_fail_since > self.det_fail_s:
             return ("detector", "Cat tracker: detection failing",
                     ["Your pet is NOT being tracked right now.", "See my_data/logs/cat_tracker for the error."])
+        limit = self.det_first_wait_s if self.first_det is None else self.det_wait_s
+        if self.det_waiting > limit:
+            return ("detector_wait", "Cat tracker: position not updating",
+                    ["The graphics card is too busy right now.", "The cat marker may show an old spot.",
+                     "Lowering your game's graphics settings can help."])
         if self.stale and len(self.stale) == len(self.names):
             return ("all_cameras", "Cat tracker: cameras stopped",
                     ["No camera is sending pictures.", "Your pet is NOT being tracked right now."])
