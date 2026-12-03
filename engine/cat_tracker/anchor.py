@@ -50,98 +50,104 @@ START_SAY = "Good. Keep walking slowly around the room."
 WORN_MOVE_M = 0.25  # the headset must have moved this far while worn before the walk counts (not still on a desk)
 
 
-def wait_for_headset(vr, log, show=None, say=None, cap_s=600.0, now=time.monotonic):
-    """Wait until SteamVR says the headset is tracked, on someone's head (its proximity sensor) and moving: only then
-    do head sightings line up with it. True when ready, False on q / closing or after cap_s."""
-    t0, start, said = now(), None, False
-    while now() - t0 < cap_s:
+class Walk:
+    """The anchor walk, one step per tracker update, so the cat tracker keeps finding the cat (marker, ring,
+    buzz) the whole time: you're walking around the room, which is when it's needed most.
+
+    First it waits until SteamVR says the headset is tracked, on someone's head (its proximity sensor) and has
+    moved WORN_MOVE_M: only then do head sightings line up with it. Then each step runs the camera core's pose
+    model on the cameras' latest pictures and pairs the head it finds with the headset, until anchor.samples
+    sightings. `step` gives None while it goes on, then (4x4 raw->camera, None) for a good walk (saved, the old
+    one backed up first) or (None, why it didn't work, in plain words). `text` is a line for the window."""
+
+    def __init__(self, cfg, log, say=None, now=time.monotonic):
+        ac = cfg["cat"]["anchor"]
+        self.cfg, self.log, self.say, self.now = cfg, log, say, now
+        self.o = np.asarray(cfg["fusion"].get("headset_to_head_m", [0.0, 0.0, 0.05]), float)
+        self.need, self.timeout = int(ac.get("samples", 300)), float(ac.get("timeout_s", 90))
+        self.wait_cap = float(ac.get("wait_s", 120))
+        self.models = self.per_cam = None
+        self.raw, self.cam = [], []
+        self.phase, self.t0, self.start, self.last_log = "wait", now(), None, 0.0
+        self.text = "Anchor walk: waiting for the headset (clear the floor, put it on, then walk slowly where it's clear)"
+        self.last_seq = None
+        if say is not None:
+            say(WAIT_SAY)
+
+    def stop(self):
+        self.models = self.per_cam = None
+        return None, "stopped"
+
+    def step(self, items, rig, vr):
+        """items: the cameras' latest (picture, time, number), as camera.latest(rotated=False) gives them."""
+        now = self.now()
         hmd = vr.headset()
         worn = hmd is not None and vr.worn()
-        if worn:
-            if start is None:
-                start = hmd[:3, 3].copy()
-            elif np.linalg.norm(hmd[:3, 3] - start) >= WORN_MOVE_M:
-                log.info("Headset on and moving: starting the anchor walk")
-                return True
-        else:
-            start = None
-        if not said and say is not None:
-            say(WAIT_SAY)
-            said = True
-        text = ("Headset on: now walk slowly around the room" if worn else
-                "Waiting for the headset: clear the floor, put it on, then walk slowly where it's clear")
-        if show is not None and show(None, None, text) is False:
-            return False
-        time.sleep(0.05)
-    return False
+        if self.phase == "wait":
+            if now - self.t0 > self.wait_cap:
+                self.models = self.per_cam = None
+                self.log.warning("Anchor walk: the headset wasn't put on and moved within %.0f s", self.wait_cap)
+                return None, (f"the headset wasn't on and moving within {self.wait_cap:.0f} s. Put it on, "
+                              "then start the walk again")
+            if self.models is None:  # a few seconds, once (the tracker keeps the watchdog told)
+                self.log.info("Loading the camera core's pose model for the anchor walk...")
+                pc = self.cfg["pose"]
+                self.models = baseline.PoseModels(pc, device=f"cuda:{int(self.cfg.get('gpu', {}).get('device_id', 0))}")
+                self.per_cam = [baseline.CameraPose(self.models, pc) for _ in items]
+                self.last_seq = [-1] * len(items)
+            if not worn:
+                self.start = None
+                return None
+            self.text = "Anchor walk: headset on, now walk slowly around the room"
+            if self.start is None:
+                self.start = hmd[:3, 3].copy()
+                return None
+            if np.linalg.norm(hmd[:3, 3] - self.start) < WORN_MOVE_M:
+                return None
+            self.log.info("Headset on and moving: starting the anchor walk")
+            if self.say is not None:
+                self.say(START_SAY)
+            self.phase, self.t0, self.last_log = "walk", now, now
+        if now - self.t0 > self.timeout:
+            self.models = self.per_cam = None
+            self.log.warning("Anchor timed out with %d of %d head sightings", len(self.raw), self.need)
+            return None, (f"the cameras only saw your head {len(self.raw)} of {self.need} times in {self.timeout:.0f} s. "
+                          "Walk slowly where two or more cameras see you")
+        if not any(it is not None and it[2] != self.last_seq[i] for i, it in enumerate(items)):
+            return None  # no new pictures since the last step
+        for i, it in enumerate(items):
+            if it is not None:
+                self.last_seq[i] = it[2]
+                if self.per_cam[i].needs_detect():
+                    self.per_cam[i].detect(it[0])
+        fc = self.cfg["fusion"]
+        run = [i for i, it in enumerate(items) if it is not None and self.per_cam[i].bbox is not None]
+        views = [None] * len(items)
+        if run:
+            for i, (kp, sc) in zip(run, self.models.pose_batch([items[i][0] for i in run],
+                                                                [self.per_cam[i].bbox for i in run])):
+                kp, sc = self.per_cam[i].update(items[i][0].shape, kp, sc)
+                views[i] = (kp, sc) if kp is not None else None
+        J, _, _, _ = triangulate(rig, views, float(fc.get("keypoint_score", 0.3)),
+                                 float(fc.get("max_reprojection_px", 15)), int(fc.get("min_views", 2)))
+        head = align.head_point(J)
+        if head is not None and worn:  # taken off for a moment: those don't count
+            self.raw.append(hmd[:3, 3] + hmd[:3, :3] @ self.o)
+            self.cam.append(head)
+        if now - self.last_log > 2:
+            self.log.info("  anchor: %d / %d head sightings", len(self.raw), self.need)
+            self.last_log = now
+        self.text = f"Anchor walk: keep walking slowly ({100 * len(self.raw) // self.need}%)"
+        if len(self.raw) < self.need:
+            return None
+        self.models = self.per_cam = None
+        return finish(self.cfg, np.array(self.raw), np.array(self.cam), vr, self.log)
 
 
-def collect(cfg, cams, rig, vr, log, show=None, say=None):
-    """Run the camera core's pose model until enough head sightings are paired with the raw headset pose (only
-    while it's worn). Returns (raw_pts, cam_pts) arrays, or (None, reason in plain words) on timeout / q."""
-    pc, fc, ac = cfg["pose"], cfg["fusion"], cfg["cat"]["anchor"]
-    o = np.asarray(fc.get("headset_to_head_m", [0.0, 0.0, 0.05]), float)
-    need, timeout = int(ac.get("samples", 300)), float(ac.get("timeout_s", 90))
-    log.info("Loading the camera core's pose model for the anchor (headset on, walk slowly around the room)...")
-    models = baseline.PoseModels(pc, device=f"cuda:{int(cfg.get('gpu', {}).get('device_id', 0))}")
-    per_cam = [baseline.CameraPose(models, pc) for _ in cams]
-    raw_pts, cam_pts = [], []
-    last_seq = [-1] * len(cams)
-    if not wait_for_headset(vr, log, (lambda it, vw, text: show(it, vw, text)) if show else None, say):
-        del models, per_cam
-        return None, "stopped before the walk began"
-    if say is not None:
-        say(START_SAY)
-    t0 = last_log = time.monotonic()
-    try:
-        while len(raw_pts) < need:
-            if time.monotonic() - t0 > timeout:
-                log.warning("Anchor timed out with %d of %d head sightings", len(raw_pts), need)
-                return None, (f"the cameras only saw your head {len(raw_pts)} of {need} times in {timeout:.0f} s. "
-                              "Walk slowly where two or more cameras see you")
-            items = [c.latest(rotated=False) for c in cams]
-            if not any(it is not None and it[2] != last_seq[i] for i, it in enumerate(items)):
-                time.sleep(0.002)
-                continue
-            for i, it in enumerate(items):
-                if it is not None:
-                    last_seq[i] = it[2]
-            for i, it in enumerate(items):  # cheap enough here: the cat detector isn't running yet
-                if it is not None and per_cam[i].needs_detect():
-                    per_cam[i].detect(it[0])
-            run = [i for i, it in enumerate(items) if it is not None and per_cam[i].bbox is not None]
-            views = [None] * len(cams)
-            if run:
-                for i, (kp, sc) in zip(run, models.pose_batch([items[i][0] for i in run], [per_cam[i].bbox for i in run])):
-                    kp, sc = per_cam[i].update(items[i][0].shape, kp, sc)
-                    views[i] = (kp, sc) if kp is not None else None
-            J, _, _, _ = triangulate(rig, views, float(fc.get("keypoint_score", 0.3)),
-                                     float(fc.get("max_reprojection_px", 15)), int(fc.get("min_views", 2)))
-            head = align.head_point(J)
-            hmd = vr.headset()
-            if head is not None and hmd is not None and vr.worn():  # taken off for a moment: those don't count
-                raw_pts.append(hmd[:3, 3] + hmd[:3, :3] @ o)
-                cam_pts.append(head)
-            now = time.monotonic()
-            if now - last_log > 2:
-                log.info("  anchor: %d / %d head sightings", len(raw_pts), need)
-                last_log = now
-            if show is not None and show(items, views, f"Anchoring: keep walking slowly ({100 * len(raw_pts) // need}%)") \
-                    is False:
-                return None, "stopped"
-            time.sleep(1 / 30)  # 30 sightings a second is plenty while walking
-    finally:
-        del models, per_cam
-    return np.array(raw_pts), np.array(cam_pts)
-
-
-def run(cfg, cams, rig, vr, log, show=None, say=None):
-    """Wait for the headset, collect, fit, and save only a good fit (the old anchor is backed up first). Returns
+def finish(cfg, raw, cam, vr, log):
+    """Fit a walk's sightings and save only a good fit (the old anchor is backed up first). Returns
     (the 4x4 raw->camera transform, None), or (None, why it didn't work, in plain words)."""
     ac = cfg["cat"]["anchor"]
-    raw, cam = collect(cfg, cams, rig, vr, log, show, say)
-    if raw is None:
-        return None, cam
     T, resid, kept, spread = fit_yaw(raw, cam)
     log.info("Anchor: median error %.0f mm over %d sightings, walked %.2f m across", 1000 * resid, kept, spread)
     if spread < float(ac.get("min_spread_m", 0.8)):

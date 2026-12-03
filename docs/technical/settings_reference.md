@@ -179,6 +179,7 @@ Paths are relative to the top folder unless absolute.
 | `anchor.samples` | `300` | head sightings (headset on, cameras seeing you) to collect |
 | `anchor.min_spread_m` | `0.8` | you must walk around at least this far, or the turn of the room can't be pinned down |
 | `anchor.timeout_s` | `90` |  |
+| `anchor.wait_s` | `120` | a walk gives up if the headset isn't on and moving within this long |
 | `anchor.max_residual_m` | `0.06` | median fit error above this is reported as a bad anchor |
 | `overlay` |  |  |
 | `overlay.icon` | `engine/cat_tracker/assets/cat.png` |  |

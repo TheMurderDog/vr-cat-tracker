@@ -497,15 +497,16 @@ def install_hooks():
         REFS["saver"] = self
     collect.FrameSaver.__init__ = saver_init
 
-    a_run, a_load, ac_init = anchor.run, anchor.load, anchor.AnchorCheck.__init__
+    a_load, ac_init = anchor.load, anchor.AnchorCheck.__init__
+    w_init, w_step, w_stop = anchor.Walk.__init__, anchor.Walk.step, anchor.Walk.stop
 
-    def anchor_run(*a, **k):
+    def walk_init(self, *a, **k):
+        w_init(self, *a, **k)
         _set(("anchoring",), True)
-        try:
-            out = a_run(*a, **k)  # (T, why)
-        finally:
-            _set(("anchoring",), False)
-        T, why = out if isinstance(out, tuple) else (out, "")
+
+    def walk_ended(out):
+        _set(("anchoring",), False)
+        T, why = out
         if T is not None:
             REFS["raw_to_cam"] = np.asarray(T, float)
             _set(("anchor", "have"), True)
@@ -514,6 +515,18 @@ def install_hooks():
         _set(("anchor", "last_failed"), T is None and not stopped)
         _set(("anchor", "why"), "" if T is not None or stopped else str(why))
         return out
+
+    def walk_step(self, *a, **k):
+        try:
+            out = w_step(self, *a, **k)  # None while it goes on, then (T, why)
+        except Exception:
+            _set(("anchoring",), False)
+            raise
+        return None if out is None else walk_ended(out)
+
+    def walk_stop(self):
+        return walk_ended(w_stop(self))
+    anchor.Walk.__init__, anchor.Walk.step, anchor.Walk.stop = walk_init, walk_step, walk_stop
 
     def anchor_load(*a, **k):
         T = a_load(*a, **k)
@@ -525,7 +538,7 @@ def install_hooks():
     def check_init(self, *a, **k):
         ac_init(self, *a, **k)
         REFS["check"] = self
-    anchor.run, anchor.load, anchor.AnchorCheck.__init__ = anchor_run, anchor_load, check_init
+    anchor.load, anchor.AnchorCheck.__init__ = anchor_load, check_init
 
     # a quiet anchor correction: the tracker uses the corrected one from then on, and so does the app
     ac_step = anchor.AnchorCheck.step

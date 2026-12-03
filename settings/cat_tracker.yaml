@@ -69,6 +69,7 @@ anchor:                     # lines camera space up with SteamVR's raw tracking 
   samples: 300              # head sightings (headset on, cameras seeing you) to collect
   min_spread_m: 0.8         # you must walk around at least this far, or the turn of the room can't be pinned down
   timeout_s: 90
+  wait_s: 120               # a walk gives up if the headset isn't on and moving within this long
   max_residual_m: 0.06      # median fit error above this is reported as a bad anchor
 
 overlay:

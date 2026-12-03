@@ -74,8 +74,10 @@ ApplicationWindow {
                                         enabled: !backend.starting
                                         onClicked: (backend.connected || backend.otherTracker) ? backend.stop() : backend.start(newAnchor.checked, osc.checked)
                                     }
-                                    BigButton { Layout.fillWidth: true; text: "Re-anchor"; primary: backend.anchorNeeded
-                                                hint: backend.anchorNeeded ? "Needed now: headset on, walk around" : "Only when the app asks you to"
+                                    BigButton { Layout.fillWidth: true; text: backend.status.anchoring ? "Stop anchor walk" : "Re-anchor"
+                                                primary: backend.anchorNeeded && !backend.status.anchoring
+                                                hint: backend.status.anchoring ? "Keeps the previous anchor"
+                                                      : backend.anchorNeeded ? "Needed now: headset on, walk around" : "Only when the app asks you to"
                                                 enabled: backend.connected && !!backend.status.vr; onClicked: backend.reanchor() }
                                     BigButton { Layout.fillWidth: true; text: "Test buzz"; hint: "Vibrates the controllers"
                                                 enabled: backend.connected && !!backend.status.vr; onClicked: backend.testBuzz() }
