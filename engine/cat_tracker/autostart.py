@@ -5,7 +5,7 @@ first, then runs cat_tracker.run with the arguments saved in the manifest (--reu
 whatever was given to install_autostart.bat). The tracker closes when SteamVR does. With no window,
 anything that goes wrong before the log starts is written to my_data/logs/cat_tracker/autostart_error.txt.
 When the Cat Tracker app is installed, it goes through cat_app.launch: the tracker runs through cat_app.bridge
-and the app starts too (its SteamVR tab). --no-app in the manifest's arguments leaves the app out.
+and the app's window opens too. --no-app in the manifest's arguments leaves the app out.
 """
 
 import os

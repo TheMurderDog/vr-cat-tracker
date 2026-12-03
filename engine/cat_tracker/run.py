@@ -405,7 +405,7 @@ def main():
 
     def show_hint(now, hidden):
         """The milder "graphics card busy" hint: low in your view for 15 s when it starts, then again every
-        5 minutes while it lasts (it stays in the app and the wrist widget meanwhile)."""
+        5 minutes while it lasts (it stays in the app meanwhile)."""
         nonlocal hint_on, hint_shown
         h = health.hint(now)
         key = h[0] if h else None

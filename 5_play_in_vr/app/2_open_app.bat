@@ -1,7 +1,7 @@
 @echo off
 rem Opens the Cat Tracker app: start and stop the tracker, see the cameras and the room map, change how the cat's
-rem marker looks and the alerts. With SteamVR running it's also a tab in the dashboard. If the app is already
-rem running (for example started by SteamVR), this shows its window.
+rem marker looks and the alerts. If the app is already running (for example started by SteamVR), this shows its
+rem window. To use it in VR, open the SteamVR dashboard and pick your desktop.
 set "TOP=%~dp0..\.."
 if not exist "%TOP%\.venv\Scripts\python.exe" (
   echo The tracker is not installed yet. Run 0_start_here\1_install.bat first.
@@ -16,9 +16,6 @@ if not exist "%TOP%\.venv\Scripts\python.exe" (
 cd /d "%TOP%\engine"
 "%TOP%\.venv\Scripts\python.exe" -m cat_app.main %*
 if not "%errorlevel%"=="0" goto fail
-echo.
-echo Next: in VR, open the SteamVR dashboard and pick the cat tab.
-timeout /t 4 >nul
 exit /b 0
 
 :fail

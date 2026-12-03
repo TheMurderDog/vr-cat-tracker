@@ -102,23 +102,20 @@ saved anchor is always used now.
 | `cat_tracker.half` | makes the half-precision copy of a trained model the tracker runs |
 | `cat_tracker.check_recording` | entry: runs the detector over a photo or an fbt recording |
 | `cat_tracker.install_autostart` | entry: registers or removes the SteamVR startup entry (`cat_tracker.vrmanifest`) |
-| `cat_tracker.autostart` | what SteamVR and the restart scripts run: changes into `engine` and runs `cat_app.launch --background` (the tracker with no window; with the app installed, through `cat_app.bridge` with the app's SteamVR tab) |
+| `cat_tracker.autostart` | what SteamVR and the restart scripts run: changes into `engine` and runs `cat_app.launch --background` (the tracker with no window; with the app installed, through `cat_app.bridge`, and the app's window opens) |
 
 ### The app (optional, `engine/cat_app/`, needs PySide6)
 
 | Module | What it does |
 | --- | --- |
-| `cat_app.main` | entry: the app window (QML), one copy at a time (a second copy shows the first one's window); `--background` (started by SteamVR: no window until asked, quits with SteamVR), `--demo`, `--no-vr` |
+| `cat_app.main` | entry: the app window (QML), one copy at a time (a second copy shows the first one's window); `--background` (started by SteamVR: quits with SteamVR), `--demo`, `--no-vr` |
 | `cat_app.autostart` | what SteamVR runs for the app: `cat_app.main --background` |
-| `cat_app.launch` | entry: starts the tracker for VR, and the app with it when it's installed (`--background`: SteamVR tab only, messages to `bridge.log`; `--no-app`); without PySide6 it runs `cat_tracker.run` as before. No Qt imports |
+| `cat_app.launch` | entry: starts the tracker for VR, and the app with it when it's installed (`--background`: started by SteamVR, messages to `bridge.log`; `--no-app`); without PySide6 it runs `cat_tracker.run` as before. No Qt imports |
 | `cat_app.backend` | what the QML sees: tracker status, buttons, settings, the camera picture and heatmap; starts the tracker through `cat_app.bridge` |
 | `cat_app.link` | the app-tracker link: named shared memory blocks (status, frame, heatmap, requests), standard library only, no network |
 | `cat_app.bridge` | entry: runs the unchanged `cat_tracker.run` in the same process with hooks (window picture, keys, alerts, marker look, heatmap) and serves it over `cat_app.link` |
-| `cat_app.vr_dashboard` | the SteamVR dashboard tab: draws the QML offscreen and hands it to SteamVR, laser-pointer input |
-| `cat_app.wrist` | the wrist widget overlay and its SteamVR Input actions (`input/*.json`) |
-| `cat_app.d3d11_texture` | puts a picture on SteamVR's GPU as a D3D11 texture (Windows, ctypes) |
-| `cat_app.app_settings` | the app's own settings (`my_data/app/app_settings.json`): alert tuning, snooze length, wrist widget |
-| `cat_app.crash_check` | notices the PC went down while the app was open (`my_data/app/running.json` plus boot time), so the app suggests picture mode (`vr_mode: file`) |
+| `cat_app.steamvr` | the app's small SteamVR connection (background app, draws nothing): foot tracker positions for `cat_app.feet_pick`, and quitting with SteamVR |
+| `cat_app.app_settings` | the app's own settings (`my_data/app/app_settings.json`): alert tuning, snooze length, room map, auto capture |
 | `cat_app.marker_style` | the marker look (colour, shade, size, opacity) and the recoloured icons |
 | `cat_app.extras` | heatmap, rising buzz steps, snooze and capture helpers (pure logic) |
 | `cat_app.perf` | CPU and frame-time numbers for `my_data/logs/cat_app/perf.log` |

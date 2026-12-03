@@ -1,6 +1,5 @@
 """The app's side of things: reads the tracker's status (cat_app.link), starts and stops the tracker, and
-keeps the app's settings and the marker look. One Backend object is shared by the desktop window and the
-SteamVR dashboard tab, so both always show the same thing."""
+keeps the app's settings and the marker look for the desktop window."""
 
 import json
 import os
@@ -80,9 +79,7 @@ class Backend(QObject):
     messageChanged = Signal()
     settingsChanged = Signal()
     heatChanged = Signal()
-    vrVisibleChanged = Signal()
     feetChanged = Signal()
-    crashNoticeChanged = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -99,7 +96,6 @@ class Backend(QObject):
         self._frames_wanted = 0.0
         self._trail = []
         self._message = ""
-        self._crash_notice = False  # the PC went down while the app was open last time (see crash_check)
         self._previews = {}
         self._asset_cache = {}
         self._preview_rev = 0
@@ -108,18 +104,17 @@ class Backend(QObject):
         self._ask_written = 0.0
         self._last_change = 0.0      # when the tracker's status last changed
         self._status_seq = -1
-        # Footprint: poll the tracker 5 times a second only while the window or the VR tab is on screen
+        # Footprint: poll the tracker 5 times a second only while the window is on screen
         # (otherwise every 2 s), and only tell the screens to redraw when what they show has changed.
         # --no-optimize turns both off, to compare.
         self.optimize = True
         self.desktop_visible = True
-        self.vr_visible = False
         self._shown_key = None
         self.meter = perf.Meter()
         self.timer = QTimer(self, interval=200, timeout=self.poll)
         self.timer.start()
         self._save_timer = QTimer(self, singleShot=True, interval=150, timeout=self._save_style)
-        # the app's own settings (alerts, snooze, map, wrist widget): my_data\app\app_settings.json
+        # the app's own settings (alerts, snooze, map): my_data\app\app_settings.json
         self.settings_path = APP_DATA / "app_settings.json"
         self._settings = app_settings.load(self.settings_path)
         self._settings_timer = QTimer(self, singleShot=True, interval=250, timeout=self._save_settings)
@@ -131,7 +126,7 @@ class Backend(QObject):
         self._heat_at = 0.0
         # foot trackers: assigned by waving (cat_app.feet_pick), used by the tracker for the distance
         from cat_app.feet_pick import FeetPick
-        self.vr_source = lambda: None  # main.py points this at the SteamVR tab's connection
+        self.vr_source = lambda: None  # main.py points this at the app's SteamVR connection (cat_app.steamvr)
         self.feet_pick = FeetPick(lambda: self.vr_source(), self)
         self.feet_pick.changed.connect(self.feetChanged.emit)
         self.feet_pick.changed.connect(self.statusChanged.emit)  # the assigned feet shown on the screens
@@ -160,7 +155,7 @@ class Backend(QObject):
         b = self._block(link.ASK)
         if b is None:
             return
-        on_screen = self.desktop_visible or self.vr_visible
+        on_screen = self.desktop_visible
         self._ask["status_until"] = now + 3.0 if on_screen else 0
         self._ask["frames_until"] = now + 2.0 if time.monotonic() < self._frames_wanted else 0
         self._ask["heat_until"] = now + 8.0 if (on_screen and self._settings["map"]["heat"] != "off") else 0
@@ -178,7 +173,7 @@ class Backend(QObject):
         d = math.hypot(x - hx, z - hz)
         return {"bridge": True, "running": True, "vr": True, "anchoring": False, "frame_seq": 0,
                 "anchor": {"have": True, "off": False},
-                "cat": {"state": "seen", "pos": [x, 0.15, z], "pos_raw": [x, 0.15, z], "kind": "move", "speed": 0.3, "dist": d,
+                "cat": {"state": "seen", "pos": [x, 0.15, z], "kind": "move", "speed": 0.3, "dist": d,
                         "level": "near" if d < 0.9 else None, "alpha": 1.0, "from": "left foot",
                         "wobble_cm": max(0.0, 12 - 14 * math.hypot(x - 0.35, z - 0.75))},
                 "alert": {"now": {"underfoot_m": 1.0, "radius_m": 1.8, "max_warn_m": 4.0, "buzz_amplitude": 0.6, "buzz": True},
@@ -193,7 +188,7 @@ class Backend(QObject):
     def _interval(self):
         if not self.optimize:
             return 200
-        if not (self.desktop_visible or self.vr_visible):
+        if not self.desktop_visible:
             return 2000
         if not self._connected and not self.starting:
             return 1000  # tracker not running: just watch for it to appear
@@ -202,17 +197,6 @@ class Backend(QObject):
     def setDesktopVisible(self, shown):
         self.desktop_visible = bool(shown)
         self._retime()
-
-    def setVrVisible(self, shown):
-        if bool(shown) != self.vr_visible:
-            self.vr_visible = bool(shown)
-            self._retime()
-            self.vrVisibleChanged.emit()
-
-    @Property(bool, notify=vrVisibleChanged)
-    def vrTabOpen(self):
-        """True while the SteamVR dashboard shows the cat tab (its Cameras page asks for pictures only then)."""
-        return self.vr_visible
 
     # ---- foot trackers ----
 
@@ -330,7 +314,7 @@ class Backend(QObject):
         """The room heatmap, every 5 s while a map is on screen and the heat layer is on."""
         now = time.monotonic()
         if (self._settings["map"]["heat"] == "off" or not self._connected
-                or now - self._heat_at < 5.0 or not (self.desktop_visible or self.vr_visible)):
+                or now - self._heat_at < 5.0 or not self.desktop_visible):
             return
         self._heat_at = now
         if self.demo:
@@ -563,11 +547,6 @@ class Backend(QObject):
         except OSError:
             return False
 
-    @Slot()
-    def startFromVr(self):
-        """The VR tab's Start: the saved anchor, and VRChat on or off as last chosen (it has no tick boxes)."""
-        self.start(False, self.startOsc)
-
     @Slot(bool, bool)
     def start(self, new_anchor=False, osc=False):
         if self._connected:
@@ -643,31 +622,11 @@ class Backend(QObject):
         p.mkdir(parents=True, exist_ok=True)
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(p)))
 
-    # ---- after the PC went down with the app open: suggest picture mode ----
-
-    @Property(bool, notify=crashNoticeChanged)
-    def crashNotice(self):
-        return self._crash_notice
-
-    def set_crash_notice(self, on):
-        if bool(on) != self._crash_notice:
-            self._crash_notice = bool(on)
-            self.crashNoticeChanged.emit()
-
-    @Slot()
-    def usePictureMode(self):
-        self.setSetting("vr_mode", "file")
-        self.set_crash_notice(False)
-
-    @Slot()
-    def dismissCrashNotice(self):
-        self.set_crash_notice(False)
-
     @Slot()
     def clearMessage(self):
         self._say("")
 
-    # ---- the app's settings: alerts, buzz, snooze, map, wrist widget ----
+    # ---- the app's settings: alerts, buzz, snooze, map ----
 
     @Property("QVariantMap", notify=settingsChanged)
     def settings(self):
@@ -687,7 +646,7 @@ class Backend(QObject):
 
     @Slot(str, "QVariant")
     def setSetting(self, path, value):
-        """path like "wrist.on", "map.heat", "alert.underfoot_m", "buzz_style"."""
+        """path like "map.heat", "alert.underfoot_m", "buzz_style"."""
         new = json.loads(json.dumps(self._settings))
         d = new
         keys = path.split(".")
@@ -765,42 +724,6 @@ class Backend(QObject):
             return ""
         return f"Buzz snoozed for {max(1, round(left / 60))} more min"
 
-    @Property("QVariantMap", notify=statusChanged)
-    def wristInfo(self):
-        """What the wrist widget shows: the cat's distance, which way it is from where you're facing (degrees,
-        clockwise, 0 = straight ahead), what it's doing, and any problem."""
-        import math
-        s = self._status
-        cat, head = s.get("cat") or {}, s.get("head") or {}
-        out = {"dist": None, "angle": None, "level": self.level, "state": "", "problem": "", "from": ""}
-        if not self._connected:
-            out["state"] = "Tracker off"
-            return out
-        st = cat.get("state")
-        if st in ("seen", "lost") and cat.get("pos"):
-            out["dist"] = cat.get("dist")
-            if (s.get("feet") or {}).get("assigned") and cat.get("from"):  # only worth saying once feet are in use
-                out["from"] = "from " + ("your head" if cat["from"] == "head" else "your " + cat["from"])
-            if head.get("pos") and head.get("fwd"):
-                fx, fz = head["fwd"]
-                dx, dz = cat["pos"][0] - head["pos"][0], cat["pos"][2] - head["pos"][2]
-                if math.hypot(fx, fz) > 1e-6 and math.hypot(dx, dz) > 1e-6:
-                    a = math.degrees(math.atan2(dz, dx) - math.atan2(fz, fx))
-                    out["angle"] = round((a + 180) % 360 - 180)
-        lvl = cat.get("level")
-        out["state"] = ("Underfoot!" if lvl == "underfoot" else "Close" if lvl else
-                        "Last seen" if st == "lost" else "No cat" if st in (None, "hidden") else
-                        {"rest": "Napping", "move": "On the move"}.get(cat.get("kind"), "Seen"))
-        if s.get("problem"):
-            out["problem"] = s["problem"][1].replace("Cat tracker: ", "").capitalize()
-        elif (s.get("anchor") or {}).get("off"):
-            out["problem"] = "Re-anchor needed"
-        elif s.get("vr") and not (s.get("anchor") or {}).get("have"):
-            out["problem"] = "No anchor yet"
-        elif s.get("hint"):
-            out["problem"] = "Graphics card busy"
-        return out
-
     @Slot()
     def clearHeatmap(self):
         if self._connected and not self.demo:
@@ -846,7 +769,7 @@ class Backend(QObject):
 
     @Slot(str, str, float)
     def nudgeStyle(self, group, key, step):
-        """+/- buttons (easier than sliders with a laser pointer)."""
+        """+/- buttons."""
         if group in self._style:
             self.setStyle(group, key, round(float(self._style[group][key]) + step, 3))
 

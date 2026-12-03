@@ -1,5 +1,5 @@
 """The app's own settings (my_data\\app\\app_settings.json): alerts and buzz, snooze, the room map's heatmap
-and auto capture, and the wrist widget. Written by the app, read live by the tracker bridge.
+and auto capture. Written by the app, read live by the tracker bridge.
 
 Alert distances and buzz strength are only stored once you change them in the app; until then the
 values in settings\\cat_tracker.yaml are used (the bridge reports them to the app).
@@ -18,8 +18,6 @@ DEFAULTS = {
                                  # is, and one step stronger each time it comes closer (each step once)
     "snooze_until": 0.0,         # time.time() until which buzzes are muted (-1: until switched back on)
     "snooze_minutes": 30,        # how long the Snooze button on the main screens mutes it (-1: until switched back on)
-    "vr_mode": "d3d11",          # how the SteamVR tab and wrist widget reach SteamVR: "d3d11" (a GPU texture) or "file"
-                                 # (a picture file, no graphics card use by the app; for ruling it out when a PC crashes)
     "start_osc": None,           # Start sends to VRChat: the last choice on the desktop window (None: not chosen
                                  # yet, so whatever the SteamVR autostart uses)
     "map": {
@@ -32,16 +30,6 @@ DEFAULTS = {
         "max_s": 40.0,           # longest automatic capture
         "max_per_run": 15,       # automatic captures per tracker run at most
     },
-    "wrist": {
-        "on": False,
-        "attach": "left",        # "left" / "right" wrist, "head" (follows your view) or "room" (stays put)
-        "show": {"distance": True, "direction": True, "state": True, "snooze": True, "problems": True},
-        "fade": True,            # fade out unless you look at it
-        "fade_angle": 25.0,      # degrees from the middle of your view where it starts to fade
-        "locked": False,         # can't be grabbed (once you have it where you want it)
-        "width_m": 0.14,
-        "offsets": {},           # where it sits for each attach mode (4x4, set by grabbing it)
-    },
 }
 
 # what the app's sliders and +/- buttons may set
@@ -51,14 +39,10 @@ ALERT_KEYS = {
     "buzz_amplitude": (0.1, 1.0, "Buzz strength"),
 }
 LIMITS = {
-    "fade_angle": (10.0, 60.0),
-    "width_m": (0.06, 0.40),
     "wobble_cm": (2.0, 20.0),
 }
-ATTACH = ("left", "right", "head", "room")
 HEAT = ("off", "time", "wobble")
 BUZZ_STYLES = ("once", "rising")
-VR_MODES = ("d3d11", "file")
 SNOOZE_MINUTES = (15, 30, 60, 120, -1)
 
 
@@ -89,8 +73,6 @@ def clamp(s):
             out["snooze_minutes"] = int(s["snooze_minutes"])
     except (TypeError, ValueError, KeyError):
         pass
-    if s.get("vr_mode") in VR_MODES:
-        out["vr_mode"] = s["vr_mode"]
     if isinstance(s.get("start_osc"), bool):
         out["start_osc"] = s["start_osc"]
     m = s.get("map") if isinstance(s.get("map"), dict) else {}
@@ -101,26 +83,6 @@ def clamp(s):
     ac = s.get("auto_capture") if isinstance(s.get("auto_capture"), dict) else {}
     out["auto_capture"]["on"] = bool(ac.get("on", False))
     out["auto_capture"]["wobble_cm"] = _num(ac.get("wobble_cm", 6.0), *LIMITS["wobble_cm"], 6.0)
-    w = s.get("wrist") if isinstance(s.get("wrist"), dict) else {}
-    ow = out["wrist"]
-    ow["on"] = bool(w.get("on", False))
-    if w.get("attach") in ATTACH:
-        ow["attach"] = w["attach"]
-    if isinstance(w.get("show"), dict):
-        for k in ow["show"]:
-            if k in w["show"]:
-                ow["show"][k] = bool(w["show"][k])
-    ow["fade"] = bool(w.get("fade", True))
-    ow["fade_angle"] = _num(w.get("fade_angle", 25.0), *LIMITS["fade_angle"], 25.0)
-    ow["locked"] = bool(w.get("locked", False))
-    ow["width_m"] = _num(w.get("width_m", 0.14), *LIMITS["width_m"], 0.14)
-    if isinstance(w.get("offsets"), dict):
-        for k, v in w["offsets"].items():
-            try:
-                if k in ATTACH and len(v) == 4 and all(len(r) == 4 for r in v):
-                    ow["offsets"][k] = [[float(x) for x in r] for r in v]
-            except TypeError:
-                pass
     return out
 
 

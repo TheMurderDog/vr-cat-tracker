@@ -1,5 +1,5 @@
 """What SteamVR runs for the Cat Tracker app when it starts (registered by cat_tracker.install_autostart when the app
-is installed): the app with no window, only its tab in the SteamVR dashboard. It closes when SteamVR does.
+is installed): the app's desktop window opens, and the app closes when SteamVR does.
 
 SteamVR starts it from its own folder with the top folder's .venv pythonw.exe, so this moves into engine/ first.
 Anything that goes wrong before the app's log starts is written to my_data/logs/cat_app/autostart_error.txt.

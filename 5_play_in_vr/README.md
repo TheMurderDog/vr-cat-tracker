@@ -25,20 +25,21 @@ instead of that window: use its **Stop** and **Re-anchor** buttons.
 
 ## The app (optional)
 
-A window, a tab in the SteamVR dashboard and a small widget on your wrist, so you can do most things from VR with
-the laser pointer: start and stop the tracker, redo the anchor, see the cameras and a room map of where the cat
-tends to be, change how the marker looks, and tune or snooze the warnings.
+A window on your desktop: start and stop the tracker, redo the anchor, see the cameras and a room map of where the
+cat tends to be, change how the marker looks, and tune or snooze the warnings. To use it in VR, open the SteamVR
+dashboard and pick your desktop.
 
 1. `app\1_install_app.bat` - once. It adds the app to the same install (a few hundred MB download).
-2. `app\2_open_app.bat` - opens it. With SteamVR running, open the dashboard and pick the cat tab.
+2. `app\2_open_app.bat` - opens it.
 
 Once it's installed, the app opens by itself however the tracker starts: `run_tracker.bat`,
-`6_optional_vrchat\3_run_with_vrchat.bat`, the restart scripts and the SteamVR autostart. The warnings are an extra
+`6_optional_vrchat\3_run_with_vrchat.bat`, the restart scripts and the SteamVR autostart (it closes with SteamVR
+then). The warnings are an extra
 hint, not a promise: keep the floor clear and look before you step.
 
 **Foot trackers (optional):** with SteamVR trackers on your feet, the distance and the warnings use whichever is
-closest to the cat, either foot or your headset. To assign them, sit down, press **Assign foot trackers** (VR tab:
-Alerts; desktop: Alerts & widget) and wave each foot when asked.
+closest to the cat, either foot or your headset. To assign them, start SteamVR, sit down, press **Assign foot
+trackers** on the app's Alerts page and wave each foot when asked.
 
 ## You're done when
 
@@ -75,14 +76,11 @@ Some graphics drivers crash or freeze the whole PC (a blue screen, or a black sc
 programs use the graphics card at once during VR. These steps helped on one PC. Try them in order, one at a time, so
 you can tell which one does it for yours:
 
-1. **Picture mode.** In the app: Settings > Pictures in the VR tab, or Alerts & widget > SteamVR pictures on the
-   desktop. The app then sends its VR pictures to SteamVR as files and uses no graphics card itself. It switches
-   straight away. If the PC went down while the app was open, the app offers this on its next start.
-2. **Move other programs to the built-in graphics,** if your PC has them (many Intel and AMD processors do). Windows
+1. **Move other programs to the built-in graphics,** if your PC has them (many Intel and AMD processors do). Windows
    Settings > System > Display > Graphics: add the program (your browser, chat apps), open its options and choose
    Power saving. For an app from the Microsoft Store, pick "Microsoft Store app" in the list first. Leave SteamVR,
    your VR game and the tracker as they are. To undo, set the program back to "Let Windows decide".
-3. **Reinstall the graphics driver cleanly.** Install your graphics card maker's current driver with its "clean
+2. **Reinstall the graphics driver cleanly.** Install your graphics card maker's current driver with its "clean
    installation" option, or try the version before it. This changes your system: follow the driver maker's
    instructions.
 
