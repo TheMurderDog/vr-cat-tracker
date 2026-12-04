@@ -1,0 +1,94 @@
+    1020 ms  banner: CAPTURING  with the cat: 0 (about 150 is enough for a first model, 0/3 spots)   without: 1 / no cat
+    1020 ms  window picture 960x720
+    3053 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / no cat
+    3153 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.49  z -1.19  height 0.15 m  |  0.00 m/s
+    3287 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.45  z -1.16  height 0.15 m  |  0.34 m/s
+    3420 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.41  z -1.12  height 0.15 m  |  0.38 m/s
+    3553 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.37  z -1.08  height 0.15 m  |  0.40 m/s
+    3653 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.33  z -1.05  height 0.15 m  |  0.41 m/s
+    3787 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.29  z -1.01  height 0.15 m  |  0.42 m/s
+    3920 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.24  z -0.97  height 0.15 m  |  0.42 m/s
+    4053 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.20  z -0.93  height 0.15 m  |  0.43 m/s
+    4053 ms  key n
+    4053 ms  voice: Take your cat out and close the door so it can't come back in. Then press N again.
+    4153 ms  banner: NO CAT: Take your cat out and close the door so it can't come back in. Then press N again (or NO CAT) to start. Every picture from then on is saved as no cat. Esc: never mind. / CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.17  z -0.90  height 0.15 m  |  0.43 m/s
+    4287 ms  banner: NO CAT: Take your cat out and close the door so it can't come back in. Then press N again (or NO CAT) to start. Every picture from then on is saved as no cat. Esc: never mind. / CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.12  z -0.86  height 0.15 m  |  0.43 m/s
+    4420 ms  banner: NO CAT: Take your cat out and close the door so it can't come back in. Then press N again (or NO CAT) to start. Every picture from then on is saved as no cat. Esc: never mind. / CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.08  z -0.82  height 0.15 m  |  0.45 m/s
+    4553 ms  banner: NO CAT: Take your cat out and close the door so it can't come back in. Then press N again (or NO CAT) to start. Every picture from then on is saved as no cat. Esc: never mind. / CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.03  z -0.78  height 0.15 m  |  0.45 m/s
+    4653 ms  banner: NO CAT: Take your cat out and close the door so it can't come back in. Then press N again (or NO CAT) to start. Every picture from then on is saved as no cat. Esc: never mind. / CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -1.00  z -0.75  height 0.15 m  |  0.45 m/s
+    4787 ms  banner: NO CAT: Take your cat out and close the door so it can't come back in. Then press N again (or NO CAT) to start. Every picture from then on is saved as no cat. Esc: never mind. / CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -0.95  z -0.71  height 0.15 m  |  0.45 m/s
+    4920 ms  banner: NO CAT: Take your cat out and close the door so it can't come back in. Then press N again (or NO CAT) to start. Every picture from then on is saved as no cat. Esc: never mind. / CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -0.91  z -0.67  height 0.15 m  |  0.45 m/s
+    5053 ms  banner: NO CAT: Take your cat out and close the door so it can't come back in. Then press N again (or NO CAT) to start. Every picture from then on is saved as no cat. Esc: never mind. / CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 1 / cat at x -0.87  z -0.63  height 0.15 m  |  0.45 m/s
+    5053 ms  key n
+    5053 ms  voice: No cat mode on.
+    5153 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.83  z -0.60  height 0.15 m  |  0.45 m/s
+    5287 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.79  z -0.56  height 0.15 m  |  0.45 m/s
+    5420 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.74  z -0.52  height 0.15 m  |  0.45 m/s
+    5553 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.70  z -0.48  height 0.15 m  |  0.45 m/s
+    5653 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.67  z -0.45  height 0.15 m  |  0.45 m/s
+    5787 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.62  z -0.41  height 0.15 m  |  0.45 m/s
+    5920 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.58  z -0.37  height 0.15 m  |  0.45 m/s
+    6053 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.53  z -0.33  height 0.15 m  |  0.45 m/s
+    6153 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.50  z -0.30  height 0.15 m  |  0.45 m/s
+    6287 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.45  z -0.26  height 0.15 m  |  0.45 m/s
+    6420 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.41  z -0.22  height 0.15 m  |  0.45 m/s
+    6553 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.37  z -0.18  height 0.15 m  |  0.45 m/s
+    6653 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.33  z -0.15  height 0.15 m  |  0.45 m/s
+    6787 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.29  z -0.11  height 0.15 m  |  0.45 m/s
+    6920 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.24  z -0.07  height 0.15 m  |  0.45 m/s
+    7053 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.20  z -0.03  height 0.15 m  |  0.45 m/s
+    7153 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 1 moments saved as no cat   with the cat: 1 / cat at x -0.17  z 0.00  height 0.15 m  |  0.45 m/s
+    7287 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x -0.12  z 0.04  height 0.15 m  |  0.45 m/s
+    7420 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x -0.08  z 0.08  height 0.15 m  |  0.45 m/s
+    7553 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x -0.03  z 0.12  height 0.15 m  |  0.45 m/s
+    7653 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.00  z 0.15  height 0.15 m  |  0.45 m/s
+    7787 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.05  z 0.19  height 0.15 m  |  0.45 m/s
+    7920 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.09  z 0.23  height 0.15 m  |  0.45 m/s
+    8053 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.13  z 0.27  height 0.15 m  |  0.45 m/s
+    8153 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.17  z 0.30  height 0.15 m  |  0.45 m/s
+    8287 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.21  z 0.34  height 0.15 m  |  0.45 m/s
+    8420 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.26  z 0.38  height 0.15 m  |  0.45 m/s
+    8553 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.30  z 0.42  height 0.15 m  |  0.45 m/s
+    8653 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.33  z 0.45  height 0.15 m  |  0.45 m/s
+    8787 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.38  z 0.49  height 0.15 m  |  0.45 m/s
+    8920 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.42  z 0.53  height 0.15 m  |  0.45 m/s
+    9053 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.47  z 0.57  height 0.15 m  |  0.45 m/s
+    9153 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.48  z 0.58  height 0.15 m  |  0.43 m/s
+    9287 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 2 moments saved as no cat   with the cat: 1 / cat at x 0.49  z 0.59  height 0.15 m  |  0.39 m/s
+    9420 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.34 m/s
+    9553 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.29 m/s
+    9653 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.24 m/s
+    9787 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.20 m/s
+    9920 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.14 m/s
+   10053 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.09 m/s
+   10153 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.04 m/s
+   10287 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.02 m/s
+   10420 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.01 m/s
+   10553 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 3 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.00 m/s
+   11553 ms  banner: CAPTURING  NO CAT (the cat is out of the room; N when it's back): 4 moments saved as no cat   with the cat: 1 / cat at x 0.50  z 0.60  height 0.15 m  |  0.00 m/s
+   12053 ms  key n
+   12053 ms  voice: Normal capture again.
+   12153 ms  banner: CAPTURING  with the cat: 1 (about 150 is enough for a first model, 1/3 spots)   without: 5 / cat at x 0.50  z 0.60  height 0.15 m  |  0.00 m/s
+   13720 ms  banner: CAPTURING  with the cat: 2 (about 150 is enough for a first model, 2/3 spots)   without: 5 / cat at x 0.50  z 0.60  height 0.15 m  |  0.00 m/s
+   15253 ms  banner: CAPTURING  with the cat: 2 (about 150 is enough for a first model, 2/3 spots)   without: 5 / cat at x 0.48  z 0.61  height 0.15 m  |  0.02 m/s
+   15387 ms  banner: CAPTURING  with the cat: 2 (about 150 is enough for a first model, 2/3 spots)   without: 5 / cat at x 0.46  z 0.62  height 0.15 m  |  0.03 m/s
+   15520 ms  banner: CAPTURING  with the cat: 2 (about 150 is enough for a first model, 2/3 spots)   without: 5 / cat at x 0.44  z 0.63  height 0.15 m  |  0.06 m/s
+   15653 ms  banner: CAPTURING  with the cat: 2 (about 150 is enough for a first model, 2/3 spots)   without: 5 / cat at x 0.42  z 0.65  height 0.15 m  |  0.07 m/s
+   15787 ms  banner: CAPTURING  with the cat: 3 (about 150 is enough for a first model, 2/3 spots)   without: 5 / cat at x 0.40  z 0.66  height 0.15 m  |  0.11 m/s
+   15887 ms  banner: CAPTURING  with the cat: 3 (about 150 is enough for a first model, 2/3 spots)   without: 5 / cat at x 0.38  z 0.67  height 0.15 m  |  0.12 m/s
+   16020 ms  banner: CAPTURING  with the cat: 3 (about 150 is enough for a first model, 2/3 spots)   without: 5 / cat at x 0.36  z 0.68  height 0.15 m  |  0.13 m/s
+   16020 ms  key q
+   16020 ms  main returned 0
+   16020 ms  window pictures shown: 101
+file captures/#-#/checked.txt x1
+file captures/#-#/images/east_#.jpg x8
+file captures/#-#/images/north_#.jpg x8
+file captures/#-#/images/south_#.jpg x8
+file captures/#-#/images/west_#.jpg x8
+file captures/#-#/labels/east_#.txt x8
+file captures/#-#/labels/north_#.txt x8
+file captures/#-#/labels/south_#.txt x8
+file captures/#-#/labels/west_#.txt x8
+file captures/#-#/moments.csv x1
+file captures/#-#/nocat_capture.json x1
+file tracker/heartbeat.json x1

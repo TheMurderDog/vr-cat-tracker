@@ -1,0 +1,4 @@
+       0 ms  vr: connected
+    1000 ms  vr: stopped
+    1000 ms  main returned 1
+    1000 ms  window pictures shown: 0
