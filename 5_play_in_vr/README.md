@@ -56,6 +56,8 @@ You see the cat icon on your real cat in the headset.
 
 ## If something's wrong
 
+- **"No anchor yet" in VR:** the first anchor walk didn't work or was stopped, so the cat's marker can't be shown.
+  Clear the floor first, then press **Re-anchor** in the app (or `a` in the tracker window) and walk around again.
 - **A notice asks you to re-anchor:** press `a` in the tracker window and walk around again, or see
   [7_if_something_moved](../7_if_something_moved/README.md).
 - **Red "CAT TRACKER STOPPED" in VR:** it crashed. Run `restart_tracker.bat` or `run_tracker.bat`, or

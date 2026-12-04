@@ -172,8 +172,9 @@ class World:
     """What a scenario changes: when a camera stops sending, is unplugged, how long each look takes."""
 
     def __init__(self, cams_cal, clock, stale=None, unplugged=None, slow=None, fail=None, hang_from=None,
-                 first_slow=None):
+                 first_slow=None, headset_off=False):
         self.cal, self.clock = cams_cal, clock
+        self.headset_off = headset_off    # the headset isn't on anyone's head (an anchor walk waits for it)
         self.stale = stale or {}          # camera -> (from, to) s: no new pictures
         self.unplugged = unplugged or {}  # camera -> (from, to) s: the camera reader says "unplugged"
         self.slow = slow or []            # [(from, to, seconds a look takes)]
@@ -449,6 +450,11 @@ class NoPoseModels:
         raise RuntimeError("no pose model in a pretend run")
 
 
+class IdlePoseModels:  # world "headset_off": the walk's pose model loads, and the walk waits for the headset
+    def __init__(self, *a, **k):
+        pass
+
+
 CLOCK, WORLD, REC = [None], [None], [None]
 
 
@@ -471,6 +477,13 @@ SCENARIOS = {
     "vr_cameras_all_unplugged": dict(args=[], seconds=16.0, anchor=True,
                                      world=dict(unplugged={0: (5.0, 12.0), 1: (5.0, 12.0), 3: (5.0, 12.0),
                                                            2: (8.0, 12.0)}), keys={}),
+    # VR with no saved anchor and a window: the first walk ends at once (its pose model doesn't load here), so the
+    # cat can't be shown and the no-anchor notice comes up; a at 6 s tries the walk again, which ends the same way.
+    "vr_no_anchor": dict(args=[], seconds=10.0, anchor=False, world={}, keys={6.0: "a"}),
+    # The same with the headset off, so the walk waits for it: the no-anchor notice stays hidden while a walk runs.
+    # a at 4 s stops the walk (the notice comes up), a at 8 s starts another (it goes again).
+    "vr_no_anchor_walk_waits": dict(args=[], seconds=11.0, anchor=False, world=dict(headset_off=True),
+                                    keys={4.0: "a", 8.0: "a"}),
     # Started by SteamVR with no window.
     "vr_headless": dict(args=["--headless"], seconds=10.0, anchor=True, world={}, keys={}),
     # Started by SteamVR with no window and no saved anchor: it stops at once.
@@ -578,6 +591,9 @@ def run_scenario(name, spec, prepare=None):
     ]
     from cat_tracker import vrlink
     patches.append((vrlink, "VRLink", FakeVR))
+    if world.headset_off:
+        patches += [(FakeVR, "worn", lambda self: False), (baseline, "PoseModels", IdlePoseModels),
+                    (baseline, "CameraPose", IdlePoseModels)]
     saved = [(obj, attr, getattr(obj, attr)) for obj, attr, _ in patches]
     argv = sys.argv
     out = io.StringIO()

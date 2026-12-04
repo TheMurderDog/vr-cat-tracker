@@ -53,7 +53,7 @@ STATE = {
     "problem": None,
     "hint": None,                # a milder hint: ("gpu_busy", title, lines) while the graphics card is busy
     "capture": {"on": False, "n": 0},
-    "markers": {"edge": False, "warn": False, "health": False},
+    "markers": {"edge": False, "warn": False, "health": False, "anchor": False},
     "style_version": 0,
     "alert": None,          # the warning distances and buzz strength in use (cat_tracker.yaml + the app's changes)
     "buzz": {"muted": 0, "last_amp": None, "step": None},
@@ -345,7 +345,7 @@ def install_hooks():
         return v_place(self, name, T, alpha)
 
     def place_on_head(self, name, T, alpha):
-        if name in ("edge", "warn", "health"):
+        if name in ("edge", "warn", "health", "anchor"):
             with LOCK:
                 STATE["markers"][name] = bool(alpha > 0)
         if name == "edge" and alpha > 0:

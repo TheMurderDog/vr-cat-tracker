@@ -7,10 +7,13 @@
     1000 ms  add_overlay health notice_health.png width [500]
     1000 ms  notice drawn: Cat tracker / 
     1000 ms  add_overlay hint notice_hint.png width [400]
+    1000 ms  notice drawn: Cat tracker: no anchor yet / The cat's marker can't be shown in VR until an anchor walk works. / Clear the floor first, then press Re-anchor in the app / and walk slowly around the room with the headset on.
+    1000 ms  add_overlay anchor notice_no_anchor.png width [500]
     1000 ms  setup_haptics actions.json
     1000 ms  started process: python -m cat_tracker.watchdog --pid PID --hang-s 3.0
     1020 ms  place_on_head health hidden alpha% 0
     1020 ms  place_on_head hint hidden alpha% 0
+    1020 ms  place_on_head anchor hidden alpha% 0
     1020 ms  place icon hidden alpha% 0
     1020 ms  place ring hidden alpha% 0
     1020 ms  place_on_head edge hidden alpha% 0
@@ -594,3 +597,4 @@ file tracker/heartbeat.json x1
 file tracker/notice_health.png x1
 file tracker/notice_health_#.png x1
 file tracker/notice_hint.png x1
+file tracker/notice_no_anchor.png x1

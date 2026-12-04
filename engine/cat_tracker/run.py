@@ -40,12 +40,18 @@ from cat_tracker.notice import render as render_notice
 from cat_tracker.locate import CatTrack, locate, room_bounds, weak_matches
 from cat_tracker.osc import OscCat, OscStream
 from cat_tracker.stick_anchor import StickAnchor
-from cat_tracker.vrlink import billboard, edge_pose, flat, head_direction
+from cat_tracker.vrlink import billboard, edge_pose, flat, head_direction, head_notice_pose
 from core.config import get, resolve_path
 from core.runlog import start_run
 from fusion.triangulate import Rig
 from pose import baseline
 from tools.calib_room import load_intrinsics
+
+
+# in VR while there's no anchor and no walk is running (the first walk didn't work, or it was stopped)
+NO_ANCHOR = ("The cat's marker can't be shown in VR until an anchor walk works.",
+             "Clear the floor first, then press Re-anchor in the app",
+             "and walk slowly around the room with the headset on.")
 
 
 def colour_report(items, names):
@@ -327,6 +333,8 @@ def main():
         vr.add_overlay("warn", resolve_path(get(cfg, "cat.anchor_check.image", "engine/cat_tracker/assets/anchor_warning.png")), 0.5)
         vr.add_overlay("health", render_notice(notice_dir / "notice_health.png", "Cat tracker"), 0.5)
         vr.add_overlay("hint", render_notice(notice_dir / "notice_hint.png", "Cat tracker"), 0.4)
+        vr.add_overlay("anchor", render_notice(notice_dir / "notice_no_anchor.png", "Cat tracker: no anchor yet", NO_ANCHOR,
+                                               colour=(30, 150, 220)), 0.5)
         if al.get("buzz", True):
             vr.setup_haptics(resolve_path("engine/cat_tracker/input/actions.json"), log)
 
@@ -574,9 +582,14 @@ def main():
                 clean = True
                 break
             problem = show_health(time.monotonic())
-            # a real problem's notice, or the re-anchor one, takes its place
-            show_hint(time.monotonic(), hidden=bool(problem) or walk[0] is not None
+            # a real problem's notice, or an anchor one, takes its place
+            show_hint(time.monotonic(), hidden=bool(problem) or walk[0] is not None or cam_to_raw is None
                       or (check is not None and check.needs_reanchor))
+            if vr is not None:  # no anchor (the walk didn't work or was stopped): the marker can't be placed in VR
+                if cam_to_raw is None and walk[0] is None:
+                    vr.place_on_head("anchor", head_notice_pose(0.0, 0.35, 1.2, 0.3), 0.85)
+                else:
+                    vr.place_on_head("anchor", None, 0)
             if vr is not None and cam_to_raw is not None:
                 vr.update_input()
                 M = vr.raw_to_standing()

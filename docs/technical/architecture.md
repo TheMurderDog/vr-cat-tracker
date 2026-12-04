@@ -61,7 +61,9 @@ Each loop of `cat_tracker.run`:
    `my_data/tracker/anchor.json` and reused by every later start (the walk-around happens only when none is saved,
    or with `--new-anchor` or `a`; `--reuse-anchor` is still accepted and does nothing). The walk (`anchor.Walk`) takes one step per
    update of the main loop, so the cat's marker, ring and buzz carry on (with the previous anchor, if any) while you
-   walk; `a` again stops it, and it gives up after `anchor.wait_s` if the headset isn't on and moving. Raw space is fixed to the
+   walk; `a` again stops it, and it gives up after `anchor.wait_s` if the headset isn't on and moving. While there
+   is no anchor and no walk is running, a "no anchor yet" notice shows low in your view, as the marker can't be
+   placed (`vrlink.head_notice_pose` places it). Raw space is fixed to the
    base stations, so running SteamVR's Room Setup again doesn't affect it; a bumped camera, a moved base station
    or a rebuilt base station map does. `AnchorCheck` measures it every `anchor_check.every_s` while you wear the
    headset: off by `fix_min_m` to `fix_max_m` the same way twice (within `agree_m`), it is shifted and saved
