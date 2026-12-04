@@ -23,6 +23,39 @@ NOCAT_FILE = "nocat_capture.json"  # {picture: the model's best score in it} for
 NOCAT_FLAG = 0.4   # a NO CAT picture where the model still saw something this cat-like: "possible mistakes" in 2_label
 
 
+class PictureWrites:
+    """The JPEG writes, on 2 threads so the main loop doesn't wait for the disk. A write that didn't work
+    (cv2.imwrite returned False, or raised) shows up as an OSError from the next check(), so the tracker can stop
+    saving instead of quietly leaving pictures out."""
+
+    def __init__(self):
+        self.pool = ThreadPoolExecutor(2)
+        self.pending = []
+
+    def write(self, path, frame):
+        self.pending.append((path, self.pool.submit(cv2.imwrite, str(path), frame, [cv2.IMWRITE_JPEG_QUALITY, 92])))
+
+    def check(self):
+        waiting = []
+        for path, f in self.pending:
+            if not f.done():
+                waiting.append((path, f))
+            elif f.exception() is not None:
+                raise OSError(f"couldn't save {path.name}: {f.exception()}")
+            elif f.result() is False:
+                raise OSError(f"couldn't save {path.name}")
+        self.pending = waiting
+
+    def close(self, log=None):
+        """Waits for the writes still running; one that didn't work is logged (it's too late to stop saving)."""
+        self.pool.shutdown(wait=True)
+        try:
+            self.check()
+        except OSError as e:
+            if log:
+                log.warning("A picture wasn't saved at the end: %s", e)
+
+
 def nocat_flagged(ses):
     """NO CAT pictures where the model saw something cat-like (to check in 2_label's Possible mistakes)."""
     import json
@@ -50,7 +83,7 @@ class FrameSaver:
         self.n = 0
         self.last = -1e9
         self.on = True
-        self._pool = ThreadPoolExecutor(2)
+        self._writes = PictureWrites()
         self.cats = 1          # boxes kept per picture (settings: cat.label.cats; run.py sets it)
         self.seen = 0          # moments where the cat was boxed in at least one camera
         self.nocat = False     # NO CAT (N): the cat is out of the room; pictures saved as decided "no cat"
@@ -102,6 +135,7 @@ class FrameSaver:
         """Save one frame per camera if it's time. Returns False once the disk is too full."""
         if not self.on or now - self.last < self.every:
             return True
+        self._writes.check()  # a picture from earlier that didn't save: stop here (run.py turns capturing off)
         if shutil.disk_usage(self.dir).free / 1e9 < self.min_free:
             self.on = False
             if self.log:
@@ -128,9 +162,10 @@ class FrameSaver:
                     rows.append("0 %.6f %.6f %.6f %.6f" % ((b[0] + b[2]) / 2 / w, (b[1] + b[3]) / 2 / h,
                                                           (b[2] - b[0]) / w, (b[3] - b[1]) / h))
             stem = f"{self.names[c]}_{self.n:06d}"
-            self._pool.submit(cv2.imwrite, str(self.dir / "images" / f"{stem}.jpg"), frame.copy(),
-                              [cv2.IMWRITE_JPEG_QUALITY, 92])
+            # the label first: if it can't be written, no picture is left without one (training would read a
+            # picture with no label file as "no cat")
             (self.dir / "labels" / f"{stem}.txt").write_text("\n".join(rows), encoding="utf-8")
+            self._writes.write(self.dir / "images" / f"{stem}.jpg", frame.copy())
         with open(self.dir / "moments.csv", "a", encoding="utf-8") as f:  # when each moment was taken, for autolabel
             f.write(f"{self.n},{now:.3f}\n")
         self.n += 1
@@ -148,9 +183,8 @@ class FrameSaver:
                 continue
             frame = it[0]
             stem = f"{self.names[c]}_{self.n:06d}"
-            self._pool.submit(cv2.imwrite, str(self.dir / "images" / f"{stem}.jpg"), frame.copy(),
-                              [cv2.IMWRITE_JPEG_QUALITY, 92])
-            (self.dir / "labels" / f"{stem}.txt").write_text("", encoding="utf-8")
+            (self.dir / "labels" / f"{stem}.txt").write_text("", encoding="utf-8")  # the label first, as above
+            self._writes.write(self.dir / "images" / f"{stem}.jpg", frame.copy())
             best = max((float(b[4]) for b in boxes_all[c] if len(b) > 4), default=0.0)
             self.nocat_scores[stem] = round(best, 3)
             stems.append(stem)
@@ -168,6 +202,6 @@ class FrameSaver:
         return True
 
     def close(self):
-        self._pool.shutdown(wait=True)
+        self._writes.close(self.log)
         if self.log:
             self.log.info("Captured %d moments (%d images) to %s", self.n, self.n * len(self.names), self.dir)

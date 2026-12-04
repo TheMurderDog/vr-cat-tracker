@@ -12,10 +12,8 @@ orange for you to check. A run stops saving after max_moments, or when the disk 
 import json
 import shutil
 import time
-from concurrent.futures import ThreadPoolExecutor
 
-import cv2
-
+from cat_tracker.collect import PictureWrites
 from cat_tracker.locate import _foot, _inside, outline_box
 
 
@@ -35,7 +33,7 @@ class HardSaver:
         self.last = -1e9
         self.on = True
         self.auto = {}
-        self._pool = ThreadPoolExecutor(2)
+        self._writes = PictureWrites()
 
     def _crop(self, frame, guess):
         try:
@@ -60,6 +58,7 @@ class HardSaver:
         final_picked: after weak boxes were added; X: its position this detection."""
         if not self.on or X is None or now - self.last < self.every:
             return
+        self._writes.check()  # a picture from earlier that didn't save: stop here (run.py turns this off)
         if how_strong != "triangulated" or sum(b is not None for b in strong_picked) < self.min_strong:
             return  # not sure enough from the other angles to know it's really there
         h, w = items[0][0].shape[:2]
@@ -100,12 +99,12 @@ class HardSaver:
             if it[2] == -1:
                 continue
             stem = f"{self.names[c]}_{self.n:06d}"
-            self._pool.submit(cv2.imwrite, str(self.dir / "images" / f"{stem}.jpg"), it[0].copy(),
-                              [cv2.IMWRITE_JPEG_QUALITY, 92])
+            # the label first: if it can't be written, no picture is left without one (read as "no cat")
             (self.dir / "labels" / f"{stem}.txt").write_text(
                 "\n".join("0 %.6f %.6f %.6f %.6f" % ((b[0] + b[2]) / 2 / w, (b[1] + b[3]) / 2 / h,
                                                     (b[2] - b[0]) / w, (b[3] - b[1]) / h) for b in rows_all[c]),
                 encoding="utf-8")
+            self._writes.write(self.dir / "images" / f"{stem}.jpg", it[0].copy())
             if c in kinds:
                 self.auto[stem] = kinds[c]
         (self.dir / "auto.json").write_text(json.dumps(self.auto, indent=0), encoding="utf-8")
@@ -117,6 +116,6 @@ class HardSaver:
             self.log.info("Saved the most hard moments for one run (%d); stopping", self.n)
 
     def close(self):
-        self._pool.shutdown(wait=True)
+        self._writes.close(self.log)
         if self.dir is not None:
             self.log.info("Saved %d hard moments (%d images) to %s", self.n, self.n * len(self.names), self.dir)
