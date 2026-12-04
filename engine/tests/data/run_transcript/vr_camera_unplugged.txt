@@ -222,7 +222,7 @@
     6100 ms  set_image icon cat_close.png
     6100 ms  place icon at [-709 504 -741] rot [942 0 337 0 1000 0 -337 0 942] alpha% 100
     6100 ms  place ring at [-709 60 -741] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    6100 ms  place_on_head edge at [-205 -489 -848] rot [-328 922 205 -782 -386 489 530 -0 848] alpha% 90
+    6100 ms  place_on_head edge at [-205 -489 -848] rot [-328 922 205 -782 -386 489 530 0 848] alpha% 90
     6153 ms  place icon at [-700 504 -713] rot [942 0 337 0 1000 0 -337 0 942] alpha% 100
     6153 ms  place ring at [-700 60 -713] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     6153 ms  place_on_head edge at [-202 -490 -848] rot [-323 924 202 -784 -381 490 530 0 848] alpha% 90
@@ -232,7 +232,7 @@
     6167 ms  place_on_head edge at [-202 -490 -848] rot [-323 925 202 -784 -380 490 530 0 848] alpha% 90
     6200 ms  place icon at [-694 504 -696] rot [941 0 337 0 1000 0 -337 0 941] alpha% 100
     6200 ms  place ring at [-694 60 -696] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    6200 ms  place_on_head edge at [-200 -491 -848] rot [-321 926 200 -785 -378 491 530 -0 848] alpha% 90
+    6200 ms  place_on_head edge at [-200 -491 -848] rot [-321 926 200 -785 -378 491 530 0 848] alpha% 90
     6233 ms  place icon at [-691 504 -686] rot [941 0 337 0 1000 0 -337 0 941] alpha% 100
     6233 ms  place ring at [-691 60 -686] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     6233 ms  place_on_head edge at [-200 -491 -848] rot [-319 926 200 -786 -377 491 530 0 848] alpha% 90
@@ -255,10 +255,10 @@
     6420 ms  banner: cat at x -0.41  z -0.22  height 0.15 m  |  1.7 m from you  CLOSE  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     6433 ms  place icon at [-662 504 -596] rot [941 0 339 0 1000 0 -339 0 941] alpha% 100
     6433 ms  place ring at [-662 60 -596] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    6433 ms  place_on_head edge at [-191 -494 -848] rot [-305 933 191 -791 -360 494 530 -0 848] alpha% 90
+    6433 ms  place_on_head edge at [-191 -494 -848] rot [-305 933 191 -791 -360 494 530 0 848] alpha% 90
     6467 ms  place icon at [-658 504 -584] rot [941 0 339 0 1000 0 -339 0 941] alpha% 100
     6467 ms  place ring at [-658 60 -584] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    6467 ms  place_on_head edge at [-190 -495 -848] rot [-304 934 190 -792 -358 495 530 -0 848] alpha% 90
+    6467 ms  place_on_head edge at [-190 -495 -848] rot [-304 934 190 -792 -358 495 530 0 848] alpha% 90
     6500 ms  place icon at [-655 504 -574] rot [941 0 339 0 1000 0 -339 0 941] alpha% 100
     6500 ms  place ring at [-655 60 -574] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     6500 ms  place_on_head edge at [-189 -495 -848] rot [-302 934 189 -792 -356 495 530 0 848] alpha% 90
@@ -268,7 +268,7 @@
     6553 ms  banner: cat at x -0.37  z -0.18  height 0.15 m  |  1.6 m from you  CLOSE  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     6567 ms  place icon at [-643 504 -540] rot [940 0 340 0 1000 0 -340 0 940] alpha% 100
     6567 ms  place ring at [-643 60 -540] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    6567 ms  place_on_head edge at [-185 -496 -848] rot [-297 937 185 -794 -350 496 530 -0 848] alpha% 90
+    6567 ms  place_on_head edge at [-185 -496 -848] rot [-297 937 185 -794 -350 496 530 0 848] alpha% 90
     6600 ms  place icon at [-639 504 -528] rot [940 0 340 0 1000 0 -340 0 940] alpha% 100
     6600 ms  place ring at [-639 60 -528] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     6600 ms  place_on_head edge at [-184 -497 -848] rot [-295 938 184 -795 -348 497 530 0 848] alpha% 90
@@ -278,16 +278,16 @@
     6653 ms  banner: cat at x -0.33  z -0.15  height 0.15 m  |  1.5 m from you  CLOSE  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     6667 ms  place icon at [-629 504 -494] rot [940 0 341 0 1000 0 -341 0 940] alpha% 100
     6667 ms  place ring at [-629 60 -494] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    6667 ms  place_on_head edge at [-181 -498 -848] rot [-290 940 181 -797 -341 498 530 -0 848] alpha% 90
+    6667 ms  place_on_head edge at [-181 -498 -848] rot [-290 940 181 -797 -341 498 530 0 848] alpha% 90
     6700 ms  place icon at [-625 504 -483] rot [940 0 341 0 1000 0 -341 0 940] alpha% 100
     6700 ms  place ring at [-625 60 -483] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     6700 ms  place_on_head edge at [-180 -499 -848] rot [-288 941 180 -798 -339 499 530 0 848] alpha% 90
     6733 ms  place icon at [-622 504 -473] rot [940 0 342 0 1000 0 -342 0 940] alpha% 100
     6733 ms  place ring at [-622 60 -473] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    6733 ms  place_on_head edge at [-179 -499 -848] rot [-286 941 179 -798 -337 499 530 -0 848] alpha% 90
+    6733 ms  place_on_head edge at [-179 -499 -848] rot [-286 941 179 -798 -337 499 530 0 848] alpha% 90
     6787 ms  place icon at [-613 504 -445] rot [940 0 342 0 1000 0 -342 0 940] alpha% 100
     6787 ms  place ring at [-613 60 -445] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    6787 ms  place_on_head edge at [-176 -500 -848] rot [-282 943 176 -800 -332 500 530 -0 848] alpha% 90
+    6787 ms  place_on_head edge at [-176 -500 -848] rot [-282 943 176 -800 -332 500 530 0 848] alpha% 90
     6787 ms  banner: cat at x -0.29  z -0.11  height 0.15 m  |  1.5 m from you  CLOSE  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     6800 ms  place icon at [-611 504 -439] rot [940 0 342 0 1000 0 -342 0 940] alpha% 100
     6800 ms  place ring at [-611 60 -439] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
@@ -317,7 +317,7 @@
     7053 ms  banner: cat at x -0.20  z -0.03  height 0.15 m  |  1.4 m from you  CLOSE  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     7067 ms  place icon at [-574 505 -327] rot [939 0 345 0 1000 0 -345 0 939] alpha% 100
     7067 ms  place ring at [-574 60 -327] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    7067 ms  place_on_head edge at [-164 -504 -848] rot [-263 951 164 -806 -310 504 530 -0 848] alpha% 90
+    7067 ms  place_on_head edge at [-164 -504 -848] rot [-263 951 164 -806 -310 504 530 0 848] alpha% 90
     7100 ms  place icon at [-570 505 -314] rot [938 0 346 0 1000 0 -346 0 938] alpha% 100
     7100 ms  place ring at [-570 60 -314] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     7100 ms  place_on_head edge at [-163 -504 -848] rot [-261 952 163 -807 -307 504 530 0 848] alpha% 90
@@ -330,7 +330,7 @@
     7167 ms  place_on_head edge at [-159 -505 -848] rot [-255 954 159 -809 -301 505 530 0 848] alpha% 90
     7200 ms  place icon at [-556 505 -269] rot [938 0 347 0 1000 0 -347 0 938] alpha% 100
     7200 ms  place ring at [-556 60 -269] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    7200 ms  place_on_head edge at [-158 -506 -848] rot [-253 954 158 -809 -298 506 530 -0 848] alpha% 90
+    7200 ms  place_on_head edge at [-158 -506 -848] rot [-253 954 158 -809 -298 506 530 0 848] alpha% 90
     7233 ms  place icon at [-553 505 -260] rot [938 0 347 0 1000 0 -347 0 938] alpha% 100
     7233 ms  place ring at [-553 60 -260] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     7233 ms  place_on_head edge at [-157 -506 -848] rot [-252 955 157 -810 -297 506 530 0 848] alpha% 90
@@ -349,7 +349,7 @@
     7367 ms  place_on_head edge at [-151 -508 -848] rot [-242 958 151 -813 -286 508 530 0 848] alpha% 90
     7420 ms  place icon at [-525 505 -176] rot [937 0 350 0 1000 0 -350 0 937] alpha% 100
     7420 ms  place ring at [-525 60 -176] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    7420 ms  place_on_head edge at [-148 -509 -848] rot [-237 960 148 -814 -280 509 530 -0 848] alpha% 90
+    7420 ms  place_on_head edge at [-148 -509 -848] rot [-237 960 148 -814 -280 509 530 0 848] alpha% 90
     7420 ms  banner: cat at x -0.08  z 0.08  height 0.15 m  |  1.2 m from you  CLOSE  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     7433 ms  place icon at [-523 505 -170] rot [937 0 350 0 1000 0 -350 0 937] alpha% 100
     7433 ms  place ring at [-523 60 -170] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
@@ -359,7 +359,7 @@
     7467 ms  place_on_head edge at [-146 -509 -848] rot [-234 961 146 -815 -276 509 530 0 848] alpha% 90
     7500 ms  place icon at [-516 505 -148] rot [936 0 351 0 1000 0 -351 0 936] alpha% 100
     7500 ms  place ring at [-516 60 -148] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    7500 ms  place_on_head edge at [-145 -510 -848] rot [-233 962 145 -815 -274 510 530 -0 848] alpha% 90
+    7500 ms  place_on_head edge at [-145 -510 -848] rot [-233 962 145 -815 -274 510 530 0 848] alpha% 90
     7553 ms  place icon at [-507 505 -119] rot [936 0 352 0 1000 0 -352 0 936] alpha% 100
     7553 ms  place ring at [-507 60 -119] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     7553 ms  place_on_head edge at [-142 -510 -848] rot [-228 963 142 -817 -269 510 530 0 848] alpha% 90
@@ -372,14 +372,14 @@
     7600 ms  place_on_head edge at [-140 -511 -848] rot [-225 964 140 -818 -265 511 530 0 848] alpha% 90
     7653 ms  place icon at [-492 505 -74] rot [935 0 354 0 1000 0 -354 0 935] alpha% 100
     7653 ms  place ring at [-492 60 -74] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    7653 ms  place_on_head edge at [-138 -512 -848] rot [-220 966 138 -819 -259 512 530 -0 848] alpha% 90
+    7653 ms  place_on_head edge at [-138 -512 -848] rot [-220 966 138 -819 -259 512 530 0 848] alpha% 90
     7653 ms  banner: cat at x 0.00  z 0.15  height 0.15 m  |  1.1 m from you  CLOSE  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     7667 ms  place icon at [-490 505 -68] rot [935 0 354 0 1000 0 -354 0 935] alpha% 100
     7667 ms  place ring at [-490 60 -68] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     7667 ms  place_on_head edge at [-137 -512 -848] rot [-219 966 137 -819 -258 512 530 0 848] alpha% 90
     7700 ms  place icon at [-486 505 -56] rot [935 0 355 0 1000 0 -355 0 935] alpha% 100
     7700 ms  place ring at [-486 60 -56] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    7700 ms  place_on_head edge at [-136 -512 -848] rot [-217 967 136 -820 -256 512 530 -0 848] alpha% 90
+    7700 ms  place_on_head edge at [-136 -512 -848] rot [-217 967 136 -820 -256 512 530 0 848] alpha% 90
     7733 ms  place icon at [-483 505 -47] rot [935 0 355 0 1000 0 -355 0 935] alpha% 100
     7733 ms  place ring at [-483 60 -47] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     7733 ms  place_on_head edge at [-135 -513 -848] rot [-215 967 135 -820 -254 513 530 0 848] alpha% 90
@@ -389,7 +389,7 @@
     7787 ms  banner: cat at x 0.05  z 0.19  height 0.15 m  |  1.0 m from you  CLOSE  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     7800 ms  place icon at [-472 504 -13] rot [934 0 357 0 1000 0 -357 0 934] alpha% 100
     7800 ms  place ring at [-472 60 -13] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    7800 ms  place_on_head edge at [-131 -513 -848] rot [-210 969 131 -822 -247 513 530 -0 848] alpha% 90
+    7800 ms  place_on_head edge at [-131 -513 -848] rot [-210 969 131 -822 -247 513 530 0 848] alpha% 90
     7833 ms  place icon at [-468 504 -1] rot [934 0 357 0 1000 0 -357 0 934] alpha% 100
     7833 ms  place ring at [-468 60 -1] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     7833 ms  place_on_head edge at [-130 -514 -848] rot [-207 970 130 -822 -245 514 530 0 848] alpha% 90
@@ -411,11 +411,11 @@
     8000 ms  place_on_head edge at [-122 -516 -848] rot [-196 973 122 -825 -231 516 530 0 848] alpha% 90
     8053 ms  place icon at [-437 504 94] rot [932 0 362 0 1000 0 -362 0 932] alpha% 100
     8053 ms  place ring at [-437 60 94] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8053 ms  place_on_head edge at [-119 -516 -848] rot [-191 974 119 -826 -225 516 530 -0 848] alpha% 90
+    8053 ms  place_on_head edge at [-119 -516 -848] rot [-191 974 119 -826 -225 516 530 0 848] alpha% 90
     8053 ms  banner: cat at x 0.13  z 0.27  height 0.15 m  |  0.9 m from you  UNDERFOOT  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     8067 ms  place icon at [-436 504 100] rot [932 0 363 0 1000 0 -363 0 932] alpha% 100
     8067 ms  place ring at [-436 60 100] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8067 ms  place_on_head edge at [-119 -516 -848] rot [-190 975 119 -827 -224 516 530 -0 848] alpha% 90
+    8067 ms  place_on_head edge at [-119 -516 -848] rot [-190 975 119 -827 -224 516 530 0 848] alpha% 90
     8100 ms  place icon at [-432 504 112] rot [932 0 364 0 1000 0 -364 0 932] alpha% 100
     8100 ms  place ring at [-432 60 112] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     8100 ms  place_on_head edge at [-117 -517 -848] rot [-188 975 117 -827 -221 517 530 0 848] alpha% 90
@@ -438,13 +438,13 @@
     8287 ms  banner: cat at x 0.21  z 0.34  height 0.15 m  |  0.8 m from you  UNDERFOOT  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     8300 ms  place icon at [-403 504 200] rot [929 0 370 0 1000 0 -370 0 929] alpha% 100
     8300 ms  place ring at [-403 60 200] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8300 ms  place_on_head edge at [-107 -519 -848] rot [-172 979 107 -830 -203 519 530 -0 848] alpha% 90
+    8300 ms  place_on_head edge at [-107 -519 -848] rot [-172 979 107 -830 -203 519 530 0 848] alpha% 90
     8333 ms  place icon at [-399 504 212] rot [929 0 371 0 1000 0 -371 0 929] alpha% 100
     8333 ms  place ring at [-399 60 212] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     8333 ms  place_on_head edge at [-106 -519 -848] rot [-170 980 106 -831 -200 519 530 0 848] alpha% 90
     8367 ms  place icon at [-396 504 222] rot [928 0 371 0 1000 0 -371 0 928] alpha% 100
     8367 ms  place ring at [-396 60 222] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8367 ms  place_on_head edge at [-105 -519 -848] rot [-168 980 105 -831 -198 519 530 -0 848] alpha% 90
+    8367 ms  place_on_head edge at [-105 -519 -848] rot [-168 980 105 -831 -198 519 530 0 848] alpha% 90
     8420 ms  place icon at [-387 504 251] rot [927 0 374 0 1000 0 -374 0 927] alpha% 100
     8420 ms  place ring at [-387 60 251] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     8420 ms  place_on_head edge at [-102 -520 -848] rot [-163 981 102 -832 -192 520 530 0 848] alpha% 90
@@ -454,7 +454,7 @@
     8433 ms  place_on_head edge at [-101 -520 -848] rot [-162 982 101 -832 -191 520 530 0 848] alpha% 90
     8467 ms  place icon at [-381 504 269] rot [927 0 375 0 1000 0 -375 0 927] alpha% 100
     8467 ms  place ring at [-381 60 269] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8467 ms  place_on_head edge at [-100 -520 -848] rot [-160 982 100 -833 -188 520 530 -0 848] alpha% 90
+    8467 ms  place_on_head edge at [-100 -520 -848] rot [-160 982 100 -833 -188 520 530 0 848] alpha% 90
     8500 ms  place icon at [-378 504 278] rot [926 0 376 0 1000 0 -376 0 926] alpha% 100
     8500 ms  place ring at [-378 60 278] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     8500 ms  place_on_head edge at [-99 -521 -848] rot [-158 983 99 -833 -186 521 530 0 848] alpha% 90
@@ -474,7 +474,7 @@
     8653 ms  banner: cat at x 0.33  z 0.45  height 0.15 m  |  0.6 m from you  UNDERFOOT  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     8667 ms  place icon at [-352 504 358] rot [923 0 385 0 1000 0 -385 0 923] alpha% 100
     8667 ms  place ring at [-352 60 358] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8667 ms  place_on_head edge at [-90 -522 -848] rot [-143 986 90 -836 -169 522 530 -0 848] alpha% 90
+    8667 ms  place_on_head edge at [-90 -522 -848] rot [-143 986 90 -836 -169 522 530 0 848] alpha% 90
     8700 ms  place icon at [-348 504 370] rot [922 0 387 0 1000 0 -387 0 922] alpha% 100
     8700 ms  place ring at [-348 60 370] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     8700 ms  place_on_head edge at [-88 -523 -848] rot [-141 986 88 -836 -166 523 530 0 848] alpha% 90
@@ -490,20 +490,20 @@
     8800 ms  place_on_head edge at [-83 -523 -848] rot [-133 988 83 -838 -157 523 530 0 848] alpha% 90
     8833 ms  place icon at [-330 504 426] rot [919 0 394 0 1000 0 -394 0 919] alpha% 100
     8833 ms  place ring at [-330 60 426] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8833 ms  place_on_head edge at [-82 -524 -848] rot [-131 988 82 -838 -154 524 530 -0 848] alpha% 90
+    8833 ms  place_on_head edge at [-82 -524 -848] rot [-131 988 82 -838 -154 524 530 0 848] alpha% 90
     8867 ms  place icon at [-326 504 435] rot [918 0 396 0 1000 0 -396 0 918] alpha% 100
     8867 ms  place ring at [-326 60 435] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     8867 ms  place_on_head edge at [-81 -524 -848] rot [-129 988 81 -838 -152 524 530 0 848] alpha% 90
     8920 ms  place icon at [-317 504 464] rot [916 0 401 0 1000 0 -401 0 916] alpha% 100
     8920 ms  place ring at [-317 60 464] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8920 ms  place_on_head edge at [-77 -524 -848] rot [-124 989 77 -839 -146 524 530 -0 848] alpha% 90
+    8920 ms  place_on_head edge at [-77 -524 -848] rot [-124 989 77 -839 -146 524 530 0 848] alpha% 90
     8920 ms  banner: cat at x 0.42  z 0.53  height 0.15 m  |  0.5 m from you  UNDERFOOT  |  0.45 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     8933 ms  place icon at [-315 504 470] rot [916 0 402 0 1000 0 -402 0 916] alpha% 100
     8933 ms  place ring at [-315 60 470] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     8933 ms  place_on_head edge at [-77 -524 -848] rot [-123 989 77 -839 -145 524 530 0 848] alpha% 90
     8967 ms  place icon at [-311 504 482] rot [915 0 404 0 1000 0 -404 0 915] alpha% 100
     8967 ms  place ring at [-311 60 482] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    8967 ms  place_on_head edge at [-75 -525 -848] rot [-121 990 75 -839 -142 525 530 -0 848] alpha% 90
+    8967 ms  place_on_head edge at [-75 -525 -848] rot [-121 990 75 -839 -142 525 530 0 848] alpha% 90
     9000 ms  place icon at [-308 504 492] rot [914 0 406 0 1000 0 -406 0 914] alpha% 100
     9000 ms  place ring at [-308 60 492] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     9000 ms  place_on_head edge at [-74 -525 -848] rot [-119 990 74 -840 -140 525 530 0 848] alpha% 90
@@ -519,14 +519,14 @@
     9100 ms  place_on_head edge at [-69 -525 -848] rot [-110 992 69 -841 -130 525 530 0 848] alpha% 90
     9153 ms  place icon at [-286 504 559] rot [907 0 421 0 1000 0 -421 0 907] alpha% 100
     9153 ms  place ring at [-286 60 559] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    9153 ms  place_on_head edge at [-66 -526 -848] rot [-106 992 66 -841 -125 526 530 -0 848] alpha% 90
+    9153 ms  place_on_head edge at [-66 -526 -848] rot [-106 992 66 -841 -125 526 530 0 848] alpha% 90
     9153 ms  banner: cat at x 0.48  z 0.58  height 0.15 m  |  0.4 m from you  UNDERFOOT  |  0.43 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
     9167 ms  place icon at [-285 504 563] rot [907 0 422 0 1000 0 -422 0 907] alpha% 100
     9167 ms  place ring at [-285 60 563] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     9167 ms  place_on_head edge at [-66 -526 -848] rot [-105 992 66 -841 -124 526 530 0 848] alpha% 90
     9200 ms  place icon at [-282 504 572] rot [905 0 425 0 1000 0 -425 0 905] alpha% 100
     9200 ms  place ring at [-282 60 572] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    9200 ms  place_on_head edge at [-65 -526 -848] rot [-104 992 65 -842 -122 526 530 -0 848] alpha% 90
+    9200 ms  place_on_head edge at [-65 -526 -848] rot [-104 992 65 -842 -122 526 530 0 848] alpha% 90
     9233 ms  place icon at [-280 504 579] rot [904 0 427 0 1000 0 -427 0 904] alpha% 100
     9233 ms  place ring at [-280 60 579] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     9233 ms  place_on_head edge at [-64 -526 -848] rot [-103 993 64 -842 -121 526 530 0 848] alpha% 90
@@ -552,7 +552,7 @@
     9433 ms  place_on_head edge at [-60 -526 -848] rot [-97 993 60 -843 -114 526 530 0 848] alpha% 90
     9467 ms  place icon at [-269 504 613] rot [899 0 437 0 1000 0 -437 0 899] alpha% 100
     9467 ms  place ring at [-269 60 613] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-    9467 ms  place_on_head edge at [-60 -527 -848] rot [-96 994 60 -843 -113 527 530 -0 848] alpha% 90
+    9467 ms  place_on_head edge at [-60 -527 -848] rot [-96 994 60 -843 -113 527 530 0 848] alpha% 90
     9500 ms  place icon at [-268 504 616] rot [899 0 438 0 1000 0 -438 0 899] alpha% 100
     9500 ms  place ring at [-268 60 616] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
     9553 ms  place icon at [-267 504 619] rot [898 0 439 0 1000 0 -439 0 898] alpha% 100
@@ -590,36 +590,10 @@
    10287 ms  place icon at [-263 504 629] rot [896 0 443 0 1000 0 -443 0 896] alpha% 100
    10287 ms  place ring at [-263 60 629] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    10287 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.4 m from you  UNDERFOOT  |  0.02 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
-   10333 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   10367 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
    10420 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.4 m from you  UNDERFOOT  |  0.01 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
    10553 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.4 m from you  UNDERFOOT  |  0.00 m/s  |  CAT TRACKER: CAMERA UNPLUGGED
-   10967 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   11000 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
    11053 ms  place_on_head health hidden alpha% 0
    11053 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.4 m from you  UNDERFOOT  |  0.00 m/s
-   11100 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   11153 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   11867 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   11920 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   12153 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   12167 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   13200 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   13233 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   13287 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   13300 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   13500 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   13553 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   13733 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   13787 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   13967 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   14000 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   14333 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   14367 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   14800 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   14867 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
-   14920 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 -0 848] alpha% 90
-   14933 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
    15153 ms  place icon at [-266 504 629] rot [894 0 448 0 1000 0 -448 0 894] alpha% 100
    15153 ms  place ring at [-266 60 629] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    15153 ms  place_on_head edge at [-59 -527 -848] rot [-95 994 59 -843 -111 527 530 0 848] alpha% 90
@@ -641,7 +615,7 @@
    15300 ms  place_on_head edge at [-63 -526 -848] rot [-100 993 63 -842 -118 526 530 0 848] alpha% 90
    15333 ms  place icon at [-278 504 630] rot [879 0 476 0 1000 0 -476 0 879] alpha% 100
    15333 ms  place ring at [-278 60 630] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   15333 ms  place_on_head edge at [-64 -526 -848] rot [-102 993 64 -842 -120 526 530 -0 848] alpha% 90
+   15333 ms  place_on_head edge at [-64 -526 -848] rot [-102 993 64 -842 -120 526 530 0 848] alpha% 90
    15367 ms  place icon at [-281 504 630] rot [877 0 481 0 1000 0 -481 0 877] alpha% 100
    15367 ms  place ring at [-281 60 630] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    15367 ms  place_on_head edge at [-64 -526 -848] rot [-103 993 64 -842 -122 526 530 0 848] alpha% 90
@@ -651,10 +625,10 @@
    15420 ms  banner: cat at x 0.46  z 0.63  height 0.15 m  |  0.4 m from you  UNDERFOOT  |  0.04 m/s
    15433 ms  place icon at [-292 504 630] rot [864 0 504 0 1000 0 -504 0 864] alpha% 100
    15433 ms  place ring at [-292 60 630] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   15433 ms  place_on_head edge at [-68 -525 -848] rot [-110 992 68 -841 -129 525 530 -0 848] alpha% 90
+   15433 ms  place_on_head edge at [-68 -525 -848] rot [-110 992 68 -841 -129 525 530 0 848] alpha% 90
    15467 ms  place icon at [-296 504 630] rot [859 0 512 0 1000 0 -512 0 859] alpha% 100
    15467 ms  place ring at [-296 60 630] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   15467 ms  place_on_head edge at [-70 -525 -848] rot [-112 991 70 -841 -132 525 530 -0 848] alpha% 90
+   15467 ms  place_on_head edge at [-70 -525 -848] rot [-112 991 70 -841 -132 525 530 0 848] alpha% 90
    15500 ms  place icon at [-299 504 630] rot [855 0 518 0 1000 0 -518 0 855] alpha% 100
    15500 ms  place ring at [-299 60 630] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    15500 ms  place_on_head edge at [-71 -525 -848] rot [-114 991 71 -840 -134 525 530 0 848] alpha% 90
@@ -670,17 +644,17 @@
    15600 ms  place_on_head edge at [-78 -524 -848] rot [-124 989 78 -839 -146 524 530 0 848] alpha% 90
    15653 ms  place icon at [-329 504 630] rot [819 0 573 0 1000 0 -573 0 819] alpha% 100
    15653 ms  place ring at [-329 60 630] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   15653 ms  place_on_head edge at [-82 -524 -848] rot [-131 988 82 -838 -154 524 530 -0 848] alpha% 90
+   15653 ms  place_on_head edge at [-82 -524 -848] rot [-131 988 82 -838 -154 524 530 0 848] alpha% 90
    15653 ms  banner: cat at x 0.42  z 0.65  height 0.15 m  |  0.4 m from you  UNDERFOOT  |  0.08 m/s
    15667 ms  place icon at [-331 504 631] rot [817 0 577 0 1000 0 -577 0 817] alpha% 100
    15667 ms  place ring at [-331 60 631] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    15667 ms  place_on_head edge at [-82 -523 -848] rot [-132 988 82 -838 -156 523 530 0 848] alpha% 90
    15700 ms  place icon at [-336 504 631] rot [811 0 586 0 1000 0 -586 0 811] alpha% 100
    15700 ms  place ring at [-336 60 631] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   15700 ms  place_on_head edge at [-84 -523 -848] rot [-135 987 84 -837 -159 523 530 -0 848] alpha% 90
+   15700 ms  place_on_head edge at [-84 -523 -848] rot [-135 987 84 -837 -159 523 530 0 848] alpha% 90
    15733 ms  place icon at [-340 504 631] rot [806 0 592 0 1000 0 -592 0 806] alpha% 100
    15733 ms  place ring at [-340 60 631] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   15733 ms  place_on_head edge at [-86 -523 -848] rot [-137 987 86 -837 -161 523 530 -0 848] alpha% 90
+   15733 ms  place_on_head edge at [-86 -523 -848] rot [-137 987 86 -837 -161 523 530 0 848] alpha% 90
    15787 ms  place icon at [-353 504 631] rot [791 0 612 0 1000 0 -612 0 791] alpha% 100
    15787 ms  place ring at [-353 60 631] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    15787 ms  place_on_head edge at [-90 -522 -848] rot [-144 985 90 -836 -170 522 530 0 848] alpha% 90
@@ -690,7 +664,7 @@
    15800 ms  place_on_head edge at [-91 -522 -848] rot [-145 985 91 -835 -171 522 530 0 848] alpha% 90
    15833 ms  place icon at [-360 504 631] rot [781 0 624 0 1000 0 -624 0 781] alpha% 100
    15833 ms  place ring at [-360 60 631] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   15833 ms  place_on_head edge at [-93 -522 -848] rot [-148 985 93 -835 -175 522 530 -0 848] alpha% 90
+   15833 ms  place_on_head edge at [-93 -522 -848] rot [-148 985 93 -835 -175 522 530 0 848] alpha% 90
    15867 ms  place icon at [-365 504 631] rot [776 0 630 0 1000 0 -630 0 776] alpha% 100
    15867 ms  place ring at [-365 60 631] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    15867 ms  place_on_head edge at [-94 -521 -848] rot [-151 984 94 -835 -178 521 530 0 848] alpha% 90
@@ -713,7 +687,7 @@
    16053 ms  banner: cat at x 0.35  z 0.69  height 0.15 m  |  0.4 m from you  UNDERFOOT  |  0.15 m/s
    16067 ms  place icon at [-406 504 632] rot [728 0 686 0 1000 0 -686 0 728] alpha% 100
    16067 ms  place ring at [-406 60 632] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   16067 ms  place_on_head edge at [-108 -519 -848] rot [-174 979 108 -830 -205 519 530 -0 848] alpha% 90
+   16067 ms  place_on_head edge at [-108 -519 -848] rot [-174 979 108 -830 -205 519 530 0 848] alpha% 90
    16100 ms  place icon at [-411 504 632] rot [722 0 692 0 1000 0 -692 0 722] alpha% 100
    16100 ms  place ring at [-411 60 632] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    16100 ms  place_on_head edge at [-110 -518 -848] rot [-177 978 110 -829 -208 518 530 0 848] alpha% 90
@@ -739,10 +713,10 @@
    16300 ms  place_on_head edge at [-124 -515 -848] rot [-198 972 124 -824 -234 515 530 0 848] alpha% 90
    16333 ms  place icon at [-457 504 633] rot [671 0 741 0 1000 0 -741 0 671] alpha% 100
    16333 ms  place ring at [-457 60 633] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   16333 ms  place_on_head edge at [-126 -515 -848] rot [-201 971 126 -824 -238 515 530 -0 848] alpha% 90
+   16333 ms  place_on_head edge at [-126 -515 -848] rot [-201 971 126 -824 -238 515 530 0 848] alpha% 90
    16367 ms  place icon at [-462 504 633] rot [666 0 746 0 1000 0 -746 0 666] alpha% 100
    16367 ms  place ring at [-462 60 633] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   16367 ms  place_on_head edge at [-127 -514 -848] rot [-204 971 127 -823 -240 514 530 -0 848] alpha% 90
+   16367 ms  place_on_head edge at [-127 -514 -848] rot [-204 971 127 -823 -240 514 530 0 848] alpha% 90
    16420 ms  place icon at [-475 504 633] rot [653 0 758 0 1000 0 -758 0 653] alpha% 100
    16420 ms  place ring at [-475 60 633] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    16420 ms  place_on_head edge at [-132 -513 -848] rot [-211 969 132 -821 -249 513 530 0 848] alpha% 90
@@ -758,14 +732,14 @@
    16500 ms  place_on_head edge at [-136 -512 -848] rot [-218 967 136 -820 -257 512 530 0 848] alpha% 90
    16553 ms  place icon at [-500 504 633] rot [627 0 779 0 1000 0 -779 0 627] alpha% 100
    16553 ms  place ring at [-500 60 633] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   16553 ms  place_on_head edge at [-140 -511 -848] rot [-224 964 140 -818 -265 511 530 -0 848] alpha% 90
+   16553 ms  place_on_head edge at [-140 -511 -848] rot [-224 964 140 -818 -265 511 530 0 848] alpha% 90
    16553 ms  banner: cat at x 0.27  z 0.74  height 0.15 m  |  0.5 m from you  UNDERFOOT  |  0.19 m/s
    16567 ms  place icon at [-503 504 633] rot [624 0 781 0 1000 0 -781 0 624] alpha% 100
    16567 ms  place ring at [-503 60 633] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    16567 ms  place_on_head edge at [-141 -511 -848] rot [-226 964 141 -817 -266 511 530 0 848] alpha% 90
    16600 ms  place icon at [-509 504 633] rot [619 0 785 0 1000 0 -785 0 619] alpha% 100
    16600 ms  place ring at [-509 60 633] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
-   16600 ms  place_on_head edge at [-143 -510 -848] rot [-229 963 143 -817 -270 510 530 -0 848] alpha% 90
+   16600 ms  place_on_head edge at [-143 -510 -848] rot [-229 963 143 -817 -270 510 530 0 848] alpha% 90
    16653 ms  place icon at [-521 504 634] rot [607 0 795 0 1000 0 -795 0 607] alpha% 100
    16653 ms  place ring at [-521 60 634] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    16653 ms  place_on_head edge at [-147 -509 -848] rot [-235 961 147 -815 -277 509 530 0 848] alpha% 90
