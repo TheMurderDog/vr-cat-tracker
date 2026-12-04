@@ -386,9 +386,23 @@ class Backend(QObject):
     def _read_heartbeat(self):
         try:
             hb = json.loads((TRACKER_DATA / "heartbeat.json").read_text(encoding="utf-8"))
+            self._grace_until = float(hb.get("grace_until", 0) or 0)
             return hb.get("state") == "running" and time.time() - float(hb.get("t", 0)) < 5
         except (OSError, ValueError):
             return False
+
+    def frozen_s(self):
+        """Whole seconds the tracker's loop has been stuck, or 0. The same limit as the VR watchdog's notice
+        (health.hang_s), and the same allowance for the slow steps it names in its heartbeat (loading the pose
+        model, the first detections), so this window and the headset say the same thing."""
+        s = self._status
+        loop_s = s.get("loop_s")
+        if not self._connected or loop_s is None or loop_s < float(s.get("hang_s") or 3.0):
+            return 0
+        self._heartbeat()  # reads the slow-step allowance (grace_until) at most twice a second
+        if time.time() < getattr(self, "_grace_until", 0.0):
+            return 0
+        return int(loop_s)
 
     @Property("QVariantMap", notify=statusChanged)
     def status(self):
@@ -415,7 +429,7 @@ class Backend(QObject):
             return "info" if self.starting or self.otherTracker else "off"
         if s.get("error"):
             return "alert"
-        if s.get("problem"):
+        if s.get("problem") or self.frozen_s():
             return "alert"
         cat = s.get("cat") or {}
         if cat.get("level"):
@@ -437,6 +451,8 @@ class Backend(QObject):
             return "The tracker isn't running"
         if s.get("error") and s.get("finished"):
             return "The tracker stopped"
+        if self.frozen_s():
+            return "Tracker not responding"
         if s.get("anchoring") and not (s.get("cat") or {}).get("level"):  # (the cat stays tracked during the walk)
             return "Anchoring: headset on, walk slowly around the room"
         if s.get("problem"):
@@ -469,7 +485,14 @@ class Backend(QObject):
             return "Press Start. SteamVR should be running first, so the cat can be shown in VR."
         if s.get("error") and s.get("finished"):
             return s["error"].strip().splitlines()[-1]
+        frozen = self.frozen_s()
+        if frozen:
+            return (f"It hasn't updated for {frozen} s, so the cat's marker in VR and this window show an old "
+                    "state. It can catch up by itself (a busy graphics card is one cause). If it stays like this, "
+                    "close the tracker and start it again.")
         if s.get("problem"):
+            if s["problem"][0] == "detector_wait" and s.get("detect_wait_s"):
+                return " ".join(s["problem"][2]) + f" (no new position for {int(s['detect_wait_s'])} s)"
             return " ".join(s["problem"][2])
         bits = []
         if s.get("hint"):
@@ -498,7 +521,8 @@ class Backend(QObject):
     def cameraList(self):
         cams = self._status.get("cameras") or {}
         names, stale = cams.get("names") or [], set(cams.get("stale") or [])
-        return [{"name": n, "ok": i not in stale} for i, n in enumerate(names)]
+        out = set(cams.get("unplugged") or [])
+        return [{"name": n, "ok": i not in stale, "unplugged": i in out} for i, n in enumerate(names)]
 
     @Property("QVariantList", notify=statusChanged)
     def trail(self):

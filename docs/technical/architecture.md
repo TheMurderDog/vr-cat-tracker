@@ -107,7 +107,10 @@ is showing its notice and no tracker is left, the stop file hides the notice. Cl
 **The app and the tracker.** They share no window and no port: `cat_app.link` uses a few named shared memory
 blocks. The tracker side writes its status about once a second (more often, and the camera picture and heatmap,
 only while the app asks), and reads the app's requests and button presses. Either can start or stop at any time;
-the app shows "not running" when the status stops changing for 3 seconds. A tracker started without the app (with
+the app shows "not running" when the status stops changing for 3 seconds. The status is written by its own thread,
+so it keeps coming while the tracker's loop is stuck: it carries `loop_s` (whole seconds since the loop last went
+round), and the app shows "Tracker not responding" once that reaches `health.hang_s`, allowing the slow steps the
+heartbeat names, as the watchdog does. It also carries `detect_wait_s` and the unplugged cameras. A tracker started without the app (with
 `--no-app`, or before the app was installed) isn't visible to it, but the app's STOP button still stops it through the stop file.
 
 **Health.** Inside the tracker, `cat_tracker.health` notices a camera with no new picture for
