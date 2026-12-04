@@ -41,6 +41,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
+import yaml
 
 ENGINE = Path(__file__).resolve().parents[1]
 REPO = ENGINE.parent
@@ -309,11 +310,17 @@ class FakeDetectLoop:
 
 
 # ---------------------------------------------------------------- the recording
+# "-0" and "-0.00" are written without the minus: the sign of a number that rounds to 0 differs between PCs' maths
+# libraries (seen on Windows), and the recording only notes a line again when it changed
+MINUS_ZERO = re.compile(r"(?<![\w.])-(0(?:\.0+)?)(?![\w.])")
+
+
 class Recorder:
     def __init__(self, clock):
         self.clock, self.lines, self.last = clock, [], {}
 
     def add(self, text, key=None):
+        text = MINUS_ZERO.sub(r"\1", text)
         if key is not None:
             if self.last.get(key) == text:
                 return
@@ -505,12 +512,13 @@ def run_scenario(name, spec, prepare=None):
     for sub in ("assets", "input"):
         shutil.copytree(ENGINE / "cat_tracker" / sub, root / "engine" / "cat_tracker" / sub)
     shutil.copytree(REPO / "settings", root / "settings")
-    cam_cfg = (REPO / "settings" / "cameras.yaml").read_text(encoding="utf-8")
-    cam_cfg = re.sub(r"(?m)^  ids: \[\].*$", "  ids: [0, 1, 2, 3]", cam_cfg)
-    cam_cfg = re.sub(r"(?m)^  names: \[\].*$", "  names: [" + ", ".join(NAMES) + "]", cam_cfg)
-    cam_cfg = re.sub(r"(?m)^  width: \d+", f"  width: {W}", cam_cfg)
-    cam_cfg = re.sub(r"(?m)^  height: \d+", f"  height: {H}", cam_cfg)
-    (root / "settings" / "cameras.yaml").write_text(cam_cfg, encoding="utf-8")
+    # the pretend cameras, whatever this PC's own camera setup says (its names, keys, devices, rotation)
+    cam_cfg = yaml.safe_load((REPO / "settings" / "cameras.yaml").read_text(encoding="utf-8"))
+    cams_cfg = cam_cfg["cameras"]
+    for k in ("keys", "devices"):
+        cams_cfg.pop(k, None)
+    cams_cfg.update(ids=[0, 1, 2, 3], names=list(NAMES), width=W, height=H, rotate="none")
+    (root / "settings" / "cameras.yaml").write_text(yaml.safe_dump(cam_cfg, sort_keys=False), encoding="utf-8")
     data = root / "my_data"
     cal = write_calibration(data / "calibration")
     if spec["anchor"]:
