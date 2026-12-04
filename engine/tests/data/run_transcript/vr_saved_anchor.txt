@@ -1250,6 +1250,7 @@
    28067 ms  place icon at [-1429 504 649] rot [223 0 975 0 1000 0 -975 0 223] alpha% 100
    28067 ms  place ring at [-1429 60 649] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    28067 ms  banner: cat at x -0.50  z 1.20  height 0.15 m  |  1.4 m from you  |  0.00 m/s
+   31020 ms  anchor check: loading its pose model
    35153 ms  place icon at [-1429 504 649] rot [223 0 975 0 1000 0 -975 0 223] alpha% 59
    35153 ms  place ring at [-1429 60 649] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 59
    35153 ms  banner: cat last seen at x -0.50  z 1.20  height 0.15 m  |  1.4 m from you
