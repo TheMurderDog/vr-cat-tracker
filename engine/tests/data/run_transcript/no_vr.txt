@@ -64,4 +64,5 @@
    12053 ms  key q
    12053 ms  main returned 0
    12053 ms  window pictures shown: 80
+file logs/cat_tracker/snapshots/#-#_cat.jpg x1
 file tracker/heartbeat.json x1

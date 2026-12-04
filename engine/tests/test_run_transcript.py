@@ -75,6 +75,7 @@ class Clock:
     def __init__(self):
         self.t = START
         self.events = []      # (at, fn) run once when the clock passes them
+        self.on_advance = []  # fn() after each step of the clock
         self.main = threading.main_thread()
 
     def now(self):
@@ -88,6 +89,8 @@ class Clock:
         for e in due:
             self.events.remove(e)
             e[1]()
+        for fn in self.on_advance:
+            fn()
 
     def sleep(self, s):
         if threading.current_thread() is self.main:
@@ -338,20 +341,27 @@ class FakeVR:
         self.overlays = {}
         self.rec = REC[0]
         self.input = None
+        self.ov = FakeOverlayApi(self)
         self.rec.add("vr: connected")
 
     def add_overlay(self, name, image_path, width_m):
-        self.overlays[name] = {"image": str(image_path), "h": len(self.overlays)}
+        self.overlays[name] = {"image": str(image_path), "h": name, "shown": False}
         self.rec.add(f"add_overlay {name} {short(image_path)} width {mm([width_m])}")
+        return name
+
+    def _refused(self, what, e):
+        self.rec.add(f"refused {what}")
 
     def set_image(self, name, image_path):
         self.overlays[name]["image"] = str(image_path)
         self.rec.add(f"set_image {name} {short(image_path)}", key=("img", name))
 
     def place(self, name, T, alpha):
+        self.overlays[name]["shown"] = alpha > 0
         self.rec.add(f"place {name} {pose(T) if alpha > 0 else 'hidden'} alpha% {100 * float(alpha):.0f}", key=("pl", name))
 
     def place_on_head(self, name, T, alpha):
+        self.overlays[name]["shown"] = alpha > 0
         self.rec.add(f"place_on_head {name} {pose(T) if alpha > 0 else 'hidden'} alpha% {100 * float(alpha):.0f}",
                      key=("ph", name))
 
@@ -393,6 +403,19 @@ class FakeVR:
 
     def stop(self):
         self.rec.add("vr: stopped")
+
+
+class FakeOverlayApi:
+    """The few openvr overlay calls the app's bridge makes itself (restyling the cat's overlays)."""
+
+    def __init__(self, vr):
+        self.vr = vr
+
+    def setOverlayWidthInMeters(self, h, w):  # noqa: N802 (openvr's name)
+        self.vr.rec.add(f"overlay width {h} {mm([w])}", key=("w", h))
+
+    def setOverlayFromFile(self, h, path):  # noqa: N802
+        self.vr.rec.add(f"overlay picture {h} {short(path)}", key=("file", h))
 
 
 class FakeVoice:
@@ -449,7 +472,10 @@ SCENARIOS = {
 }
 
 
-def run_scenario(name, spec):
+def run_scenario(name, spec, prepare=None):
+    """Runs one scenario, returns its transcript lines. prepare(ctx), if given, runs once the stand-ins are in place
+    and returns the module whose main() to run (test_app_transcript.py starts the tracker through the app's bridge);
+    ctx has the clock, the recorder, the temporary my_data and the run module."""
     import capture.camera as camera_mod
     import core.config as config
     from cat_tracker import detect_loop, feet, gpu_stats, run
@@ -541,8 +567,9 @@ def run_scenario(name, spec):
         for obj, attr, val in patches:
             setattr(obj, attr, val)
         sys.argv = ["cat_tracker.run", "--config", str(root / "settings" / "cameras.yaml")] + spec["args"] + (["--seconds", str(spec["seconds"])] if spec["seconds"] else [])
+        ctx = types.SimpleNamespace(clock=clock, rec=rec, data=data, root=root, run=run)
         with redirect_stdout(out):
-            code = run.main()
+            code = (prepare(ctx) if prepare else run).main()
     finally:
         for obj, attr, val in saved:
             setattr(obj, attr, val)
@@ -561,7 +588,7 @@ def run_scenario(name, spec):
     files = {}
     for p in sorted(data.rglob("*")):
         rel = p.relative_to(data).as_posix()
-        if p.is_dir() or rel.startswith(("calibration/", "logs/")) or rel in ("tracker/anchor.json",):
+        if p.is_dir() or rel.startswith("calibration/") or rel.endswith(".log") or rel == "tracker/anchor.json":
             continue
         k = re.sub(r"\d+", "#", rel)
         files[k] = files.get(k, 0) + 1
@@ -571,7 +598,7 @@ def run_scenario(name, spec):
     return rec.lines
 
 
-NUM = re.compile(r"-?\d+")
+NUM = re.compile(r"~?-?\d+")  # ~: a measurement (compared to within tol), else a count
 
 
 MEASURED = ("at [", "width [", "alpha% ", "banner: ")  # lines whose numbers are measurements, not counts
@@ -584,18 +611,18 @@ def same(a, b, tol=2):
         return False
     tol_all = tol if any(m in a for m in MEASURED) else 0
     for k, (x, y) in enumerate(zip(NUM.findall(a), NUM.findall(b))):
-        allowed = tol if (k == 0 and not a.startswith("file ")) else tol_all
-        if abs(int(x) - int(y)) > allowed:
+        allowed = tol if (k == 0 and not a.startswith("file ")) or x.startswith("~") else tol_all
+        if abs(int(x.lstrip("~")) - int(y.lstrip("~"))) > allowed:
             return False
     return True
 
 
-def compare(name, got, want):
+def compare(name, got, want, folder="run_transcript"):
     for i, (g, w) in enumerate(itertools.zip_longest(got, want, fillvalue="<end>")):
         if not same(g, w):
             diff = list(difflib.unified_diff(want[max(0, i - 3):i + 12], got[max(0, i - 3):i + 12], "saved", "now",
                                              lineterm="", n=3))
-            raise AssertionError(f"{name}: line {i + 1} differs from tests/data/run_transcript/{name}.txt\n"
+            raise AssertionError(f"{name}: line {i + 1} differs from tests/data/{folder}/{name}.txt\n"
                                  + "\n".join(diff[:40]) + "\n(if this change is meant, run with --update and show the "
                                  "difference in the pull request)")
 
