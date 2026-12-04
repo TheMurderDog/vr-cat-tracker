@@ -7,7 +7,9 @@
     1000 ms  add_overlay edge edge_arrow.png width [70]
     1000 ms  overlay width edge [70]
     1000 ms  add_overlay warn anchor_warning.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
     1000 ms  add_overlay health notice_health.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
     1000 ms  add_overlay hint notice_hint.png width [400]
     1000 ms  setup_haptics actions.json
     1000 ms  started process: python -m cat_tracker.watchdog --pid PID --hang-s 3.0
@@ -865,6 +867,7 @@
    18000 ms  place ring at [-770 60 640] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    18000 ms  place_on_head edge at [-220 -482 -848] rot [-352 910 220 -771 -415 482 530 -0 848] alpha% 45
    18033 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1400", "underfoot_m": "~600"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": "~600", "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": []}, "capture": {"n": 2, "on": false}, "cat": {"alpha": "~1000", "dist": "~736", "from": "head", "kind": "close", "level": "near", "pos": ["~52", "~140", "~871"], "speed": "~188", "state": "seen", "wobble_cm": "~100"}, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "markers": {"edge": true, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 1, "vr": true}
+   18053 ms  notice drawn: Cat tracker: camera stopped / Not sending pictures: east / Tracking with the other cameras only.
    18053 ms  set_image health notice_health_#.png
    18053 ms  place_on_head health at [0 -200 -1200] rot [1000 0 0 0 989 149 0 -149 989] alpha% 90
    18053 ms  place icon at [-784 493 639] rot [418 0 908 0 1000 0 -908 0 418] alpha% 100
