@@ -5,8 +5,11 @@ on its position) and at least one camera that should see it didn't, or only weak
 is saved while it's out of the room, and every saved moment is one the model got partly wrong.
 Each tracker run gets one session folder in my_data/captures (<date>-<time>-hard), made only once
 the first moment is saved, in the same layout as 1_capture.bat, so 2_label.bat and 3_train.bat take it as is.
-The boxes added for the cameras that missed its are marked in auto.json, so 2_label.bat shows them in
-orange for you to check. A run stops saving after max_moments, or when the disk gets low.
+A camera that only weakly saw it keeps that weak box, marked "unsure" in auto.json. A camera that missed it
+gets no box here: 2_label.bat autolabels the session when it opens it (cat_tracker.autolabel), and that runs the
+model on an enlarged crop where the others place it, the search that used to run here. So the tracker loads no
+second cat model on the graphics card (about 340 MB on the test PC). The boxes autolabel adds are orange in
+2_label.bat, for you to check. A run stops saving after max_moments, or when the disk gets low.
 """
 
 import json
@@ -20,7 +23,6 @@ from cat_tracker.locate import _foot, _inside, outline_box
 class HardSaver:
     def __init__(self, root, names, hc, lc, log):
         self.root, self.names, self.log = root, names, log
-        self._snap = None  # (module, detector) for the crop search, loaded on the first hard moment
         self.every = float(hc.get("every_s", 3.0))
         self.max_moments = int(hc.get("max_moments", 150))
         self.min_free = float(hc.get("min_free_gb", 10))
@@ -35,23 +37,12 @@ class HardSaver:
         self.auto = {}
         self._writes = PictureWrites()
 
-    def _crop(self, frame, guess):
-        try:
-            if self._snap is None:
-                from cat_tracker import settings, snap
-                self._snap = (snap, snap.make_detector(settings.load()))
-            snap, det = self._snap
-            return snap.crop_box(det, frame, guess)[0]
-        except Exception as e:  # noqa: BLE001  (no crop search: no box, as when nothing's found)
-            self.log.warning("Hard moments: no crop search (%s)", e)
-            return None
-
     def _start(self):
         self.dir = self.root / (time.strftime("%Y%m%d-%H%M%S") + "-hard")
         (self.dir / "images").mkdir(parents=True, exist_ok=True)
         (self.dir / "labels").mkdir(parents=True, exist_ok=True)
         self.log.info("Saving moments the model struggled with to %s (at most %d)", self.dir, self.max_moments)
-        (self.dir / "autolabel_method.json").write_text('{"method": "crop"}', encoding="utf-8")
+        # no autolabel_method.json: 2_label.bat's autolabel runs the crop search for the cameras that missed it
 
     def __call__(self, items, strong_picked, final_picked, X, how_strong, rig, room, intrinsics, bounds, now):
         """strong_picked: the confident box used per camera (or None), from the first locate;
@@ -62,7 +53,7 @@ class HardSaver:
         if how_strong != "triangulated" or sum(b is not None for b in strong_picked) < self.min_strong:
             return  # not sure enough from the other angles to know it's really there
         h, w = items[0][0].shape[:2]
-        rows_all, kinds = [], {}
+        rows_all, kinds, missed = [], {}, []
         for c, it in enumerate(items):
             rows = []
             if it[2] == -1:  # unplugged: nothing to search or save there
@@ -78,15 +69,10 @@ class HardSaver:
                 if final_picked[c] is not None:
                     rows.append(final_picked[c])
                     kinds[c] = "unsure"
-                else:
-                    # the outline marks where to look; the model on an enlarged crop there finds its real box
-                    # (cat_tracker.snap: the outline itself was right only 3% of the time). Nothing found: no box.
-                    box = self._crop(it[0], guess)
-                    if box is not None:
-                        rows.append(box)
-                        kinds[c] = "cross"
+                else:  # no box here: 2_label.bat's autolabel searches a crop where the others place it
+                    missed.append(c)
             rows_all.append([b for b in rows if _inside(_foot(rig, c, b, self.floor_y), bounds)])
-        if not kinds:
+        if not kinds and not missed:
             return  # every camera that could see it did, confidently
         if self.dir is None:
             self._start()

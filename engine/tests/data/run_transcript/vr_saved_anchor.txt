@@ -1378,6 +1378,16 @@
    48500 ms  vr: stopped
    48500 ms  main returned 0
    48500 ms  window pictures shown: 367
+file captures/#-#-hard/auto.json x1
+file captures/#-#-hard/images/east_#.jpg x1
+file captures/#-#-hard/images/north_#.jpg x1
+file captures/#-#-hard/images/south_#.jpg x1
+file captures/#-#-hard/images/west_#.jpg x1
+file captures/#-#-hard/labels/east_#.txt x1
+file captures/#-#-hard/labels/north_#.txt x1
+file captures/#-#-hard/labels/south_#.txt x1
+file captures/#-#-hard/labels/west_#.txt x1
+file captures/#-#-hard/moments.csv x1
 file tracker/heartbeat.json x1
 file tracker/notice_health.png x1
 file tracker/notice_health_#.png x2
