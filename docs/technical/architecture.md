@@ -85,7 +85,9 @@ Each loop of `cat_tracker.run`:
    live headset, and sends a thirteenth parameter, `CatAnchorMode`.
 
 Alongside: `cat_tracker.collect` saves training frames when capturing, and `cat_tracker.hardframes` saves the
-moments the detector got partly wrong.
+moments the detector got partly wrong. Both write each label before its picture, and pictures on two threads
+(`collect.PictureWrites`). A label or picture that can't be saved (a locked file, a removed drive, no permission)
+turns that saving off for the run, with a log line (and a voice line when capturing); the tracker keeps running.
 
 ## Processes
 

@@ -172,9 +172,10 @@ class World:
     """What a scenario changes: when a camera stops sending, is unplugged, how long each look takes."""
 
     def __init__(self, cams_cal, clock, stale=None, unplugged=None, slow=None, fail=None, hang_from=None,
-                 first_slow=None, headset_off=False):
+                 first_slow=None, headset_off=False, save_fails_from=None):
         self.cal, self.clock = cams_cal, clock
         self.headset_off = headset_off    # the headset isn't on anyone's head (an anchor walk waits for it)
+        self.save_fails_from = save_fails_from  # from then on, a label file in my_data/captures can't be written
         self.stale = stale or {}          # camera -> (from, to) s: no new pictures
         self.unplugged = unplugged or {}  # camera -> (from, to) s: the camera reader says "unplugged"
         self.slow = slow or []            # [(from, to, seconds a look takes)]
@@ -484,6 +485,9 @@ SCENARIOS = {
     # a at 4 s stops the walk (the notice comes up), a at 8 s starts another (it goes again).
     "vr_no_anchor_walk_waits": dict(args=[], seconds=11.0, anchor=False, world=dict(headset_off=True),
                                     keys={4.0: "a", 8.0: "a"}),
+    # Capturing, and from 6 s the captures folder can't be written: capturing stops, the tracker keeps going.
+    "capture_save_fails": dict(args=["--no-vr", "--capture"], seconds=10.0, anchor=False,
+                               world=dict(save_fails_from=6.0), keys={}),
     # Started by SteamVR with no window.
     "vr_headless": dict(args=["--headless"], seconds=10.0, anchor=True, world={}, keys={}),
     # Started by SteamVR with no window and no saved anchor: it stops at once.
@@ -591,6 +595,14 @@ def run_scenario(name, spec, prepare=None):
     ]
     from cat_tracker import vrlink
     patches.append((vrlink, "VRLink", FakeVR))
+    if world.save_fails_from is not None:
+        real_write_text = Path.write_text
+
+        def write_text(self, *a, **k):  # as if the folder were locked or its drive removed
+            if "captures" in self.parts and world.t() >= world.save_fails_from:
+                raise PermissionError(13, "Permission denied (pretend)", str(self.name))
+            return real_write_text(self, *a, **k)
+        patches.append((Path, "write_text", write_text))
     if world.headset_off:
         patches += [(FakeVR, "worn", lambda self: False), (baseline, "PoseModels", IdlePoseModels),
                     (baseline, "CameraPose", IdlePoseModels)]

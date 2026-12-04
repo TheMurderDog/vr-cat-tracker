@@ -554,10 +554,22 @@ def main():
                     stats["seen"] += 1
                 if how is not None:
                     stats["how"][how] = stats["how"].get(how, 0) + 1
+                # a picture or label that can't be saved (a locked file, a removed drive, no permission) stops
+                # that saving for this run, not the tracker
                 if saver is not None:
-                    saver(items, [b[b[:, 4] >= strong] for b in boxes_all], rig, lc, bounds, now)  # confident boxes as first labels
+                    try:
+                        saver(items, [b[b[:, 4] >= strong] for b in boxes_all], rig, lc, bounds, now)  # confident boxes as first labels
+                    except Exception as e:  # noqa: BLE001
+                        saver.on = False
+                        log.exception("Capturing stopped: couldn't save to %s (%s). The tracker keeps running", saver.dir, e)
+                        voice_say("Capturing stopped: a picture couldn't be saved. See the log.")
                 elif hard is not None and state == "seen":
-                    hard(items, picked_strong, picked, X, how_strong, rig, room, intrinsics, bounds, now)
+                    try:
+                        hard(items, picked_strong, picked, X, how_strong, rig, room, intrinsics, bounds, now)
+                    except Exception as e:  # noqa: BLE001
+                        hard.on = False
+                        log.exception("Saving hard moments stopped for this run: couldn't save to %s (%s). "
+                                      "The tracker keeps running", hard.dir or hard.root, e)
                 if state == "seen":
                     motion.update(pos, t_look)
                 elif state == "hidden":  # a brief "last seen" doesn't restart its sleep timer; gone for good does
@@ -717,19 +729,31 @@ def main():
                     clean = True
                     break
                 if key == ord("s"):
-                    snap_dir.mkdir(parents=True, exist_ok=True)
                     p = snap_dir / f"{time.strftime('%Y%m%d-%H%M%S')}_cat.jpg"
-                    cv2.imwrite(str(p), g)
-                    log.info("Saved %s", p)
+                    try:
+                        snap_dir.mkdir(parents=True, exist_ok=True)
+                        saved = cv2.imwrite(str(p), g)
+                    except (OSError, cv2.error) as e:
+                        saved = e
+                    if saved is True:
+                        log.info("Saved %s", p)
+                    else:
+                        log.warning("Couldn't save the snapshot %s%s", p, f" ({saved})" if saved is not False else "")
                 if key == ord("c"):
                     if saver is None or not saver.on:
                         if saver is not None:
                             saver.close()
-                        saver = FrameSaver(resolve_path("my_data/captures"), names, float(get(cfg, "cat.capture.every_s", 2.0)),
-                           float(get(cfg, "cat.capture.min_free_gb", 5)), log, **enough_args(cfg))
-                        saver.cats = int(get(cfg, "cat.label.cats", 1) or 1)
-                        said_enough[0] = False
-                        log.info("Capturing to %s", saver.dir)
+                        try:
+                            saver = FrameSaver(resolve_path("my_data/captures"), names, float(get(cfg, "cat.capture.every_s", 2.0)),
+                               float(get(cfg, "cat.capture.min_free_gb", 5)), log, **enough_args(cfg))
+                        except OSError as e:
+                            saver = None
+                            log.error("Couldn't start capturing: %s. The tracker keeps running", e)
+                            voice_say("Couldn't start capturing: the folder couldn't be made. See the log.")
+                        else:
+                            saver.cats = int(get(cfg, "cat.label.cats", 1) or 1)
+                            said_enough[0] = False
+                            log.info("Capturing to %s", saver.dir)
                     else:
                         saver.close()
                         saver.on = False
