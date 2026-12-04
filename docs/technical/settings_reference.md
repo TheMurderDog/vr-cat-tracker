@@ -260,6 +260,7 @@ Paths are relative to the top folder unless absolute.
 | `vrchat.send_hz` | `60` | every parameter, this often, each time with the headset pose read right then |
 | `vrchat.send_height` | `true` | also send CatUp, how high it is off the floor (an avatar without CatUp ignores it) |
 | `vrchat.height_snap_m` | `0.1` | CatUp counts lower than this as the floor, so it doesn't bob with the triangulation |
+| `vrchat.hide_after_s` | `2.0` | the parameters are sent from their own thread; when the tracker's main loop hands over no new position for this long (it's stuck), CatVisible and CatNear go false until it does again. While the tracker is stopped or stuck, its watchdog also sends them false, twice a second |
 | `vrchat.stick_anchor` |  | EXPERIMENTAL: hold the cat's reference point still while the thumbsticks rest (stick_anchor.py) |
 | `vrchat.stick_anchor.enabled` | `false` | true only with an avatar prefab that has CatAnchorMode (docs\vrchat_avatar.md) |
 | `vrchat.stick_anchor.stick_deadzone` | `0.2` | a thumbstick counts as pushed past this (0..1); a pressed button also counts (not the grip or a trackpad) |

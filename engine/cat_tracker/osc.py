@@ -26,8 +26,10 @@ With vrchat.stick_anchor enabled (experimental, see stick_anchor.py), one more:
                                             came to rest) instead of the live headset, and the avatar draws the cat
                                             from a point it froze in the world when this turned true
 All of them are sent together send_hz times a second (60), changed or not, from their own thread, each
-time with the headset pose read at that moment, so a detection running in the main loop never holds
-them up. The packets are written here (OSC 1.0 over UDP),
+time with the headset pose read at that moment, so a slow detection doesn't hold them up. If the tracker's
+main loop hands over nothing new for vrchat.hide_after_s (2 s; it's stuck), CatVisible and CatNear go false, so
+the avatar's cat doesn't stay at an old spot; if the tracker stops altogether, its watchdog sends them false
+(hide_messages). The packets are written here (OSC 1.0 over UDP),
 so nothing needs installing.
 """
 
@@ -151,15 +153,25 @@ class OscCat:
         self.sock.close()
 
 
+def hide_messages(prefix="/avatar/parameters/"):
+    """CatVisible and CatNear false: what the watchdog sends while the tracker is stopped or stuck, so the
+    avatar's cat doesn't stay where it was last seen."""
+    return [message(prefix + "CatVisible", False), message(prefix + "CatNear", False)]
+
+
 class OscStream:
     """Sends at send_hz from a thread of its own. The main loop hands it its latest position with
     set_cat(); each send reads the headset pose right then and uses that one pose for every parameter."""
 
-    def __init__(self, osc, vr, hz, log=None, anchor=None):
-        """anchor: a stick_anchor.StickAnchor, or None to measure from the live headset only."""
+    def __init__(self, osc, vr, hz, log=None, anchor=None, hide_after_s=2.0):
+        """anchor: a stick_anchor.StickAnchor, or None to measure from the live headset only.
+        hide_after_s: with no set_cat() for this long (the main loop is stuck), it's sent as hidden."""
         self.osc, self.vr, self.period, self.log, self.anchor = osc, vr, 1.0 / hz, log, anchor
+        self.hide_after_s = float(hide_after_s)
         self.lock = threading.Lock()
         self.cat = (None, False, "normal", False, None, None)
+        self.set_at = None  # time.monotonic() of the last set_cat()
+        self.hidden_for_wait = False
         self.running = True
         self.thread = threading.Thread(target=self._run, name="osc", daemon=True)
         self.thread.start()
@@ -170,6 +182,21 @@ class OscStream:
         with self.lock:
             self.cat = (None if cat_cam is None else np.array(cat_cam, float), bool(visible), kind, bool(near),
                         None if raw_to_cam is None else np.array(raw_to_cam, float), yaw)
+            self.set_at = time.monotonic()
+
+    def _fresh(self, now):
+        """False once the main loop hasn't handed anything over for hide_after_s (logged once each time)."""
+        if self.set_at is None:  # nothing handed over yet (starting): hidden, nothing to say
+            return False
+        fresh = now - self.set_at <= self.hide_after_s
+        if fresh == self.hidden_for_wait and self.log is not None:
+            if fresh:
+                self.log.info("OSC: the tracker's loop is handing over positions again")
+            else:
+                self.log.warning("OSC: no new position from the tracker's loop for %.0f s; sending the cat as hidden",
+                                 self.hide_after_s)
+        self.hidden_for_wait = not fresh
+        return fresh
 
     def _run(self):
         nxt = time.perf_counter()
@@ -178,6 +205,8 @@ class OscStream:
             try:
                 with self.lock:
                     cat_cam, visible, kind, near, raw_to_cam, yaw = self.cat
+                if not self._fresh(time.monotonic()):  # the main loop is stuck: its last position may be old
+                    visible = near = False
                 hmd = self.vr.headset()  # the newest pose, read for this send
                 ref, anchored = hmd, None
                 if self.anchor is not None and self.anchor.enabled:
