@@ -126,8 +126,10 @@ def tiles(items, names, boxes_all, picked, views=None, tile_h=360, banner=None, 
     return grid
 
 
-def start_watchdog(hang_s, buzz, log):
-    """Starts watchdog.py as its own process, detached, so it outlives this one if it crashes."""
+def start_watchdog(hang_s, buzz, log, osc=None):
+    """Starts watchdog.py as its own process, detached, so it outlives this one if it crashes.
+    osc: the OscCat sending to VRChat, if any: the watchdog sends the cat as hidden to the same place while the
+    tracker is stopped or stuck."""
     exe = Path(sys.executable)
     if os.name == "nt" and exe.with_name("pythonw.exe").is_file():
         exe = exe.with_name("pythonw.exe")  # no console window
@@ -135,6 +137,8 @@ def start_watchdog(hang_s, buzz, log):
     cmd = [str(exe), "-m", "cat_tracker.watchdog", "--pid", str(os.getpid()), "--hang-s", str(hang_s)]
     if not buzz:
         cmd.append("--no-buzz")
+    if osc is not None:
+        cmd += ["--osc-host", str(osc.addr[0]), "--osc-port", str(osc.addr[1]), "--osc-prefix", str(osc.prefix)]
     try:
         subprocess.Popen(cmd, cwd=str(Path(__file__).resolve().parent.parent), creationflags=flags,
                          stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -370,7 +374,8 @@ def main():
         if sa.enabled:
             vr.setup_haptics(resolve_path("engine/cat_tracker/input/actions.json"), log)  # for the thumbsticks
             log.info("Stick anchor (experimental): ON, anchoring the cat while the thumbsticks rest")
-        stream = OscStream(osc, vr, send_hz, log, anchor=sa)
+        stream = OscStream(osc, vr, send_hz, log, anchor=sa,
+                           hide_after_s=float((cc.get("vrchat", {}) or {}).get("hide_after_s", 2.0)))
         log.info("Sending its position to VRChat over OSC at %s:%d, %g a second", *osc.addr, send_hz)
     floor_y = float(lc.get("floor_y_m", 0.0))
     # detections per second: the full rate only while it's moving or close to you; it's mostly asleep
@@ -397,7 +402,7 @@ def main():
     from cat_tracker.detect_loop import DetectLoop
     detect = DetectLoop(det)  # detection in its own thread: a busy graphics card doesn't hold everything up
     if vr is not None and hc_.get("watchdog", True):
-        start_watchdog(float(hc_.get("hang_s", 3)), bool(al.get("buzz", True)), log)
+        start_watchdog(float(hc_.get("hang_s", 3)), bool(al.get("buzz", True)), log, osc)
     clean = False  # set when we stop on purpose; anything else (a crash) leaves the watchdog to warn you
     shown_notice = None
     pos, state, alpha = None, "hidden", 0.0

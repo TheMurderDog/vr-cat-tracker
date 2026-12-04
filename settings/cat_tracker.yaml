@@ -166,6 +166,7 @@ vrchat:                     # 6_optional_vrchat\3_run_with_vrchat.bat: its posit
   send_hz: 60               # every parameter, this often, each time with the headset pose read right then
   send_height: true         # also send CatUp, how high it is off the floor (an avatar without CatUp ignores it)
   height_snap_m: 0.1        # CatUp counts lower than this as the floor, so it doesn't bob with the triangulation
+  hide_after_s: 2.0         # no new position from the tracker's loop for this long (it's stuck): CatVisible goes false
   stick_anchor:             # EXPERIMENTAL: hold the cat's reference point still while the thumbsticks rest (stick_anchor.py)
     enabled: false          # true only with an avatar prefab that has CatAnchorMode (docs\vrchat_avatar.md)
     stick_deadzone: 0.2     # a thumbstick counts as pushed past this (0..1); so does a button (not grip or trackpad)

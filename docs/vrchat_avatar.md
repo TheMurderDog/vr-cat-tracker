@@ -52,7 +52,7 @@ These match the names, types and units sent by the tracker's `osc.py`. All of th
 | `CatAhead` | Float -1..1 | yes | Metres ahead of the headset (its facing, ignoring tilt) ÷ `range_m` |
 | `CatRight` | Float -1..1 | yes | Metres to the headset's right ÷ `range_m` |
 | `CatUp` | Float 0..1 | yes | Metres from the floor up to the cat's feet ÷ `range_m` (0 when only one camera sees it) |
-| `CatVisible` | Bool | yes | The cat is seen, or was seen recently |
+| `CatVisible` | Bool | yes | The cat is seen, or was seen recently. False while the tracker is stuck or stopped (after about 2 s) |
 | `CatState` | Int | yes | 0 normal (Standing), 1 resting (Sleeping), 2 moving (Walking) |
 | `CatNear` | Bool | yes | The tracker is warning that the cat is close (Alert pose) |
 | `HeadRoomYaw` | Float -1..1 | yes | Headset heading on the room floor, degrees ÷ 180, clockwise from above |

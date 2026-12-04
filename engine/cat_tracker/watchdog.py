@@ -10,16 +10,19 @@ watches it through my_data/tracker/heartbeat.json and its process id:
     says a slow step is running: grace_until): a notice "Cat tracker stopped" in front of you, and one
     buzz pattern;
   - the notice stays until the tracker runs again (restart_tracker.bat or run_tracker.bat), you run
-    stop_tracker.bat, or SteamVR closes; after a short freeze it stays at least MIN_SHOW_S, so it can be read.
+    stop_tracker.bat, or SteamVR closes; after a short freeze it stays at least MIN_SHOW_S, so it can be read;
+  - with VRChat (the tracker's --osc), meanwhile CatVisible and CatNear false go to the avatar twice a second, so
+    its cat doesn't stay where it was last seen (VRChat keeps the last values it got).
 
 Started by run.py (health.watchdog in settings/cat_tracker.yaml); not meant to be run by hand.
-  python -m cat_tracker.watchdog --pid 1234 [--hang-s 3]
+  python -m cat_tracker.watchdog --pid 1234 [--hang-s 3] [--osc-host 127.0.0.1 --osc-port 9000]
 """
 
 import argparse
 import json
 import logging
 import os
+import socket
 import time
 from pathlib import Path
 
@@ -138,6 +141,9 @@ def main():
     ap.add_argument("--pid", type=int, required=True)
     ap.add_argument("--hang-s", type=float, default=3.0)
     ap.add_argument("--no-buzz", action="store_true")
+    ap.add_argument("--osc-host", help="VRChat's OSC address, when the tracker sends to it (--osc)")
+    ap.add_argument("--osc-port", type=int, default=9000)
+    ap.add_argument("--osc-prefix", default="/avatar/parameters/")
     args = ap.parse_args()
     log_dir = HERE.parent.parent / "my_data" / "logs" / "cat_tracker"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -170,6 +176,7 @@ def main():
     shown_at = 0.0
     hb = None
     proc = Watched(args.pid)
+    hide = OscHide(args.osc_host, args.osc_port, args.osc_prefix, log) if args.osc_host else None
     try:
         while True:
             if vr.quit_requested():
@@ -182,6 +189,8 @@ def main():
                 log.info("The tracker closed normally, or a new one started; done")
                 break
             if v in ("stopped", "frozen"):
+                if hide is not None:
+                    hide.send()
                 if shown != v:
                     log.warning("Tracker %s: showing the notice%s", v,
                                 f" ({describe_exit(proc.exit_code())})" if v == "stopped" else "")
@@ -201,8 +210,36 @@ def main():
                 shown = None
             time.sleep(0.5)
     finally:
+        if hide is not None:
+            hide.close()
         vr.stop()
     return 0
+
+
+class OscHide:
+    """Sends the avatar's cat as hidden (osc.hide_messages) to VRChat's OSC address. UDP to the address the
+    tracker itself used; nothing is listened for."""
+
+    def __init__(self, host, port, prefix, log):
+        from cat_tracker.osc import hide_messages
+        self.addr, self.log = (host, int(port)), log
+        self.msgs = hide_messages(prefix)
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.said = False
+
+    def send(self):
+        try:
+            for m in self.msgs:
+                self.sock.sendto(m, self.addr)
+            if not self.said:
+                self.log.info("Sending the avatar's cat as hidden to VRChat (%s:%d) while the tracker is out",
+                              *self.addr)
+                self.said = True
+        except OSError:
+            pass  # VRChat closed: nothing to hide it in
+
+    def close(self):
+        self.sock.close()
 
 
 if __name__ == "__main__":
