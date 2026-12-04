@@ -472,7 +472,7 @@ def main():
             fresh = time.monotonic() - last_det >= det_period
             if not fresh and rate.idle_now and state in ("seen", "lost"):
                 quick = [c.latest(rotated=False) for c in cams]
-                if tripwire.changed([q[0] if q is not None else None for q in quick]):
+                if tripwire.changed([q[0] if q is not None and q[2] != -1 else None for q in quick]):
                     fresh = True  # its spot changed: look now, not at the next idle tick
                     rate.woke(time.monotonic())  # ...and keep looking at the full rate for a while
             submitted = False
@@ -501,7 +501,7 @@ def main():
                 # not 8); an early look (the tripwire) starts the beat again from now
                 t_now = time.monotonic()
                 last_det = min(t_now, max(last_det + det_period, t_now - det_period))
-                unplugged = {i for i, c in enumerate(cams) if getattr(c, "state", "ok") == "unplugged"}
+                unplugged = {i for i, c in enumerate(cams) if getattr(c, "state", "ok") in ("unplugged", "missing")}
                 detect.submit(look, (set(stale) | unplugged, t_now))
                 submitted = True
             # detection runs in its own thread (detect_loop.py): a usual one is done within this update; while
@@ -561,7 +561,8 @@ def main():
                     T = check.step(items, rig, vr, raw_to_cam, now)
                     if T is not None:  # it quietly corrected the anchor (and saved it)
                         raw_to_cam, cam_to_raw = T, np.linalg.inv(T)
-                tripwire.set([it[0] for it in items], picked if state in ("seen", "lost") else [None] * len(items))
+                tripwire.set([it[0] if it[2] != -1 else None for it in items],
+                             picked if state in ("seen", "lost") else [None] * len(items))
                 det_period = rate.update(now, state, pos, motion.speed, last_dist, close, X is not None,
                                          seen_once=track.streak > 0, jumped=track.jumped, raw=X)
 

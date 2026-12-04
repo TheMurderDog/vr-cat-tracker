@@ -446,7 +446,7 @@ class Backend(QObject):
         cat = s.get("cat") or {}
         st, kind, dist, lvl = cat.get("state"), cat.get("kind"), cat.get("dist"), cat.get("level")
         if st == "hidden":
-            return "No cat in the room"
+            return "No cat seen"
         where = f", about {dist:.1f} m from you" if dist is not None else ""
         if lvl == "underfoot":
             return f"Cat underfoot{where}!"

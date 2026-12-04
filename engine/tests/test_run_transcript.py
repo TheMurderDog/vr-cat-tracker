@@ -467,6 +467,10 @@ SCENARIOS = {
     # A camera unplugged for a while (the camera reader's "unplugged" picture).
     "vr_camera_unplugged": dict(args=[], seconds=16.0, anchor=True, world=dict(unplugged={2: (6.0, 11.0)}),
                                 keys={}),
+    # Three cameras unplugged, then the fourth too, then all back.
+    "vr_cameras_all_unplugged": dict(args=[], seconds=16.0, anchor=True,
+                                     world=dict(unplugged={0: (5.0, 12.0), 1: (5.0, 12.0), 3: (5.0, 12.0),
+                                                           2: (8.0, 12.0)}), keys={}),
     # Started by SteamVR with no window.
     "vr_headless": dict(args=["--headless"], seconds=10.0, anchor=True, world={}, keys={}),
     # Started by SteamVR with no window and no saved anchor: it stops at once.

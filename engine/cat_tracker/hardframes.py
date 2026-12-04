@@ -66,6 +66,9 @@ class HardSaver:
         rows_all, kinds = [], {}
         for c, it in enumerate(items):
             rows = []
+            if it[2] == -1:  # unplugged: nothing to search or save there
+                rows_all.append([])
+                continue
             if strong_picked[c] is not None:
                 rows.append(strong_picked[c])
             else:
@@ -94,6 +97,8 @@ class HardSaver:
             return
         self.last = now
         for c, it in enumerate(items):
+            if it[2] == -1:
+                continue
             stem = f"{self.names[c]}_{self.n:06d}"
             self._pool.submit(cv2.imwrite, str(self.dir / "images" / f"{stem}.jpg"), it[0].copy(),
                               [cv2.IMWRITE_JPEG_QUALITY, 92])

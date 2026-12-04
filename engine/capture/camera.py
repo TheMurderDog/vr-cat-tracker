@@ -272,6 +272,7 @@ class Camera:
         self.frame_hook = None  # optional fn(frame, t_ns) called on the capture thread for every new frame
         self.blocky_limit = float(cam_cfg.get("blocky_limit", BLOCKY_LIMIT))  # frames damaged on the way are dropped
         self.state = "ok"     # "ok", or "unplugged" while it waits to come back by itself
+        self._stand_in = {}   # the unplugged / not found picture, drawn once per state (latest)
         self.events = []      # ("unplugged" or "back", time): tools that speak say it once (pop_events)
         self.unplug_after_s = float(cam_cfg.get("unplug_after_s", UNPLUG_AFTER_S))
         self.autofocus_stuck = False  # the setup screen's focus lock found its autofocus can't be switched off
@@ -530,16 +531,22 @@ class Camera:
     def latest(self, rotated=True):
         """Most recent (frame, t_ns, seq) or None. Rotation to upright happens here, off the capture thread.
         While unplugged: a picture saying so (seq -1, never a new frame), so every tool shows it without asking."""
-        if self.state in ("unplugged", "missing"):
-            w, h = int(self.cfg["width"]), int(self.cfg["height"])
-            if rotated and self.rotation in (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE):
-                w, h = h, w
-            img = unplugged_frame(w, h, self.name, missing=self.state == "missing")
-            if not rotated and self.rotation is not None:  # raw frame: the tool rotates it upright itself
-                back = {cv2.ROTATE_90_CLOCKWISE: cv2.ROTATE_90_COUNTERCLOCKWISE,
-                        cv2.ROTATE_90_COUNTERCLOCKWISE: cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_180: cv2.ROTATE_180}
-                img = cv2.rotate(img, back[self.rotation])
-            return img, time.perf_counter_ns(), -1
+        state = self.state
+        if state in ("unplugged", "missing"):
+            # drawn once per state and kind (the tracker asks 30 times a second); each caller gets its own copy
+            cache = self._stand_in
+            key = (state, bool(rotated), self.rotation)
+            if key not in cache:
+                w, h = int(self.cfg["width"]), int(self.cfg["height"])
+                if rotated and self.rotation in (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE):
+                    w, h = h, w
+                img = unplugged_frame(w, h, self.name, missing=state == "missing")
+                if not rotated and self.rotation is not None:  # raw frame: the tool rotates it upright itself
+                    back = {cv2.ROTATE_90_CLOCKWISE: cv2.ROTATE_90_COUNTERCLOCKWISE,
+                            cv2.ROTATE_90_COUNTERCLOCKWISE: cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_180: cv2.ROTATE_180}
+                    img = cv2.rotate(img, back[self.rotation])
+                cache[key] = img
+            return cache[key].copy(), time.perf_counter_ns(), -1
         with self._lock:
             item = self._latest
         if item is None:

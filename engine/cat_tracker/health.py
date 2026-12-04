@@ -20,7 +20,8 @@ class Health:
         self.stale_s = float(hc.get("camera_stale_s", 2.0))
         self.det_fail_s = float(hc.get("detector_fail_s", 3.0))
         self.no_frame_since = [None] * len(self.names)
-        self.stale = []
+        self.stale = []              # cameras not sending: their boxes are ignored (unplugged ones included)
+        self.unplugged = []          # of those, the ones the camera reader reports unplugged or not found
         self.det_fail_since = None
         self.det_failures = 0
         # graphics card busy: detection much slower than usual for a while (another program, often a heavy game
@@ -41,10 +42,11 @@ class Health:
 
     def cameras(self, items, now):
         """items: each camera's latest (frame, t_ns, seq) or None; now: time.monotonic().
-        Returns the indices of cameras whose newest picture is older than camera_stale_s (or that
-        never sent one for that long). Their boxes should be ignored: the picture is out of date."""
+        Returns the indices of cameras not sending: newest picture older than camera_stale_s (or none for that
+        long), or unplugged / not found (the camera reader's stand-in picture, seq -1), from the first moment:
+        that picture is stamped with the current time, so its age says nothing. Their boxes should be ignored."""
         now_ns = time.perf_counter_ns()
-        stale = []
+        stale, unplugged = [], []
         for i, it in enumerate(items):
             if it is None:
                 self.no_frame_since[i] = self.no_frame_since[i] if self.no_frame_since[i] is not None else now
@@ -52,9 +54,12 @@ class Health:
                     stale.append(i)
                 continue
             self.no_frame_since[i] = None
-            if (now_ns - it[1]) / 1e9 > self.stale_s:
+            if it[2] == -1:
+                unplugged.append(i)
                 stale.append(i)
-        self.stale = stale
+            elif (now_ns - it[1]) / 1e9 > self.stale_s:
+                stale.append(i)
+        self.stale, self.unplugged = stale, unplugged
         return stale
 
     def detector_ok(self):
@@ -113,12 +118,29 @@ class Health:
                     ["The graphics card is too busy right now.", "The cat marker may show an old spot.",
                      "Lowering your game's graphics settings can help."])
         if self.stale and len(self.stale) == len(self.names):
+            if len(self.unplugged) == len(self.names):
+                return ("no_camera", "Cat tracker: no camera connected",
+                        ["No camera is connected.", "Your pet is NOT being tracked right now."])
             return ("all_cameras", "Cat tracker: cameras stopped",
                     ["No camera is sending pictures.", "Your pet is NOT being tracked right now."])
         if self.stale:
-            which = ", ".join(self.names[i] for i in self.stale)
-            return ("cameras:" + which, "Cat tracker: camera stopped",
-                    [f"Not sending pictures: {which}", "Tracking with the other cameras only."])
+            out = list(self.unplugged)
+            quiet = [i for i in self.stale if i not in self.unplugged]
+            lines = []
+            if out:
+                lines.append("Unplugged: " + ", ".join(self.names[i] for i in out))
+            if quiet:
+                lines.append("Not sending pictures: " + ", ".join(self.names[i] for i in quiet))
+            # one camera still places the cat (on the floor below its box), only less precisely
+            lines.append("Tracking with the other cameras only." if len(self.names) - len(self.stale) >= 2
+                         else "Only one camera left: the position is rougher.")
+            title = "Cat tracker: camera unplugged" if out and not quiet else "Cat tracker: camera stopped"
+            key = "cameras:" + ", ".join(self.names[i] for i in quiet)
+            if out:
+                key += "|unplugged:" + ", ".join(self.names[i] for i in out)
+            if len(self.names) - len(self.stale) < 2:
+                key += "|one left"
+            return key, title, lines
         return None
 
 
