@@ -552,7 +552,6 @@ def main():
         return 0 if good else 1
 
     ids, problems = resolve_ids(cfg, log)
-    target = int(ic.get("target_views", 40))
     known = (["Move left", "Move right", "Higher", "Lower", "Hold still", "Hold Board A up to the camera",
               "Bring the board closer, facing the camera", "Mirror on", "Mirror off", "Voice on",
               "Calculating. Please wait.", "Hold Board A up and tilt it", ALL_COVERED] + POSE_PROMPTS)

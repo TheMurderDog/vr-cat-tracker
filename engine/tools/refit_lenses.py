@@ -20,7 +20,7 @@ import numpy as np
 from calibration import intrinsics as intr
 from calibration import room_needs
 from calibration.board import make_board
-from capture.camera import camera_keys, camera_names
+from capture.camera import camera_keys
 from core.config import DATA, get, load_config, resolve_path
 from core.runlog import start_run
 

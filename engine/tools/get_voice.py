@@ -6,7 +6,6 @@ value below, or it's deleted and the install says so; nothing else is downloaded
 """
 
 import hashlib
-import sys
 import urllib.request
 from pathlib import Path
 

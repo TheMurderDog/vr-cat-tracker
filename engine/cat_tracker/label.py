@@ -32,7 +32,6 @@ import numpy as np
 
 from cat_tracker import label_view as lv
 from core.config import resolve_path
-from capture.camera import outlined_text
 
 WIN = "Label the cat"
 KEEP, NO_CAT, SKIP, REUSE, BACK = (ord(" "), 13), (ord("s"), ord("x")), (ord("d"),), (ord("w"),), (ord("a"), 8)
@@ -570,7 +569,6 @@ def label_session(ses, start=None, review_extra=False, amend=None, practice=Fals
             prev = read_boxes(ses / "labels" / f"{images[i - 1].stem}.txt", w, h)
         state["note"] = state.pop("next_note", "")
         hint = hints.at(images[i].stem) if hints.ok else None
-        undecided = images[i].stem not in checked and images[i].stem not in skipped
         # decided no cat and not confirmed yet (a no-cat stretch confirms: no suggestion comes back there)
         saved_no_cat = images[i].stem in checked and not state["boxes"] and images[i].stem not in confirmed
         if images[i].stem in checked and images[i].stem in confirmed and not state["boxes"]:
