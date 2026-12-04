@@ -179,6 +179,7 @@ Paths are relative to the top folder unless absolute.
 | `anchor.samples` | `300` | head sightings (headset on, cameras seeing you) to collect |
 | `anchor.min_spread_m` | `0.8` | you must walk around at least this far, or the turn of the room can't be pinned down |
 | `anchor.timeout_s` | `90` |  |
+| `anchor.wait_s` | `120` | a walk gives up if the headset isn't on and moving within this long |
 | `anchor.max_residual_m` | `0.06` | median fit error above this is reported as a bad anchor |
 | `overlay` |  |  |
 | `overlay.icon` | `engine/cat_tracker/assets/cat.png` |  |
@@ -229,10 +230,12 @@ Paths are relative to the top folder unless absolute.
 | `anchor_check.recheck_s` | `20` | while the anchor looks off or unconfirmed, check this often instead, until it's settled |
 | `anchor_check.samples` | `20` | head sightings per check (headset on, cameras seeing you) |
 | `anchor_check.window_s` | `20` | give up on a check after this long without enough sightings, try again later |
-| `anchor_check.fix_min_m` | `0.03` | off by less than this: fine, nothing to do |
+| `anchor_check.watch_m` | `0.03` | off by more than this: its sightings start a pool (refit_samples), nothing changes yet |
+| `anchor_check.fix_min_m` | `0.05` | off by less than this: fine. One check reads a few cm off with nothing moved (one setup: median 22 mm, 1 check in 20 over 50 mm; setups differ), so this sits above that |
 | `anchor_check.fix_max_m` | `0.30` | off by up to this, the same way in two checks in a row: shifted quietly to fit (no notice) |
 | `anchor_check.agree_m` | `0.04` | how closely those two checks must agree before it shifts |
-| `anchor_check.refit_samples` | `100` | off in a way a shift can't fix: redo the anchor quietly from this many sightings of your normal moving around (they must cover anchor.min_spread_m); a notice only if it can't |
+| `anchor_check.refit_samples` | `100` | once this many pooled sightings cover anchor.min_spread_m, they decide: the anchor stays if it fits them, or is redone quietly from them; a notice only if neither fits |
+| `anchor_check.refit_gain_m` | `0.008` | redo only when that fits the pool better than the saved anchor by more than this |
 | `anchor_check.max_scatter_m` | `0.08` | sightings scattered more than this are ignored (someone else in view, headset not worn) |
 | `anchor_check.image` | `engine/cat_tracker/assets/anchor_warning.png` |  |
 | `health` |  | tries to make a missing marker mean "no cat seen" rather than "the tracker stopped looking"; it can't guarantee that |

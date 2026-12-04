@@ -255,7 +255,8 @@ def main():
     def with_button(g):
         if g is not None and vr is not None:
             cv2.rectangle(g, BTN[:2], BTN[2:], (0, 210, 255), -1)
-            cv2.putText(g, "REDO ANCHOR WALK (a)", (BTN[0] + 10, BTN[3] - 13), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
+            label = "STOP ANCHOR WALK (a)" if walk[0] is not None else "REDO ANCHOR WALK (a)"
+            cv2.putText(g, label, (BTN[0] + 10, BTN[3] - 13), cv2.FONT_HERSHEY_SIMPLEX, 0.55,
                         (20, 20, 20), 2, cv2.LINE_AA)
         if g is not None and capturing():  # NO CAT: lit while on (the cat is out of the room)
             on, asking = saver.nocat, saver.asking(time.monotonic())
@@ -270,25 +271,26 @@ def main():
                 cv2.rectangle(g, (0, 0), (g.shape[1] - 1, g.shape[0] - 1), (80, 200, 80), 12)
         return g
 
-    def show_anchor(items, views, text="Anchoring: headset on, walk slowly around the room"):
-        heartbeat.beat()  # the walk-around can take a minute; the watchdog mustn't think we froze
-        if items is None:  # waiting for the headset: the cameras' latest pictures, no pose yet
-            items = [c.latest(rotated=False) for c in cams]
-            views = [None] * len(items)
-        g = tiles(items, names, None, [None] * len(items), views, tile_h, text, [c.rotation for c in cams])
-        if g is not None:
-            cv2.imshow(win, g)
-        return (cv2.waitKey(1) & 0xFF) not in (ord("q"), 27)
+    walk = [None]  # the anchor walk while one runs (anchor.Walk): the cat tracking keeps going meanwhile
 
-    def do_anchor(keeping=False):
-        heartbeat.busy(30)  # the pose model loads before the walk's own heartbeats start
-        if vr is not None and "hint" in vr.overlays:
-            vr.place_on_head("hint", None, 0)
-        T, why = anc.run(cfg, cams, rig, vr, log, show_anchor, voice_say)
+    def start_walk(wait_s=None):
+        """Start an anchor walk. It's stepped from the main loop, so the cat's marker, ring and buzz carry on
+        (with the previous anchor, if there is one) while you walk around."""
+        heartbeat.busy(30)  # its first step loads the pose model (a few seconds, once)
+        walk[0] = anc.Walk(cfg, log, voice_say)
+        if wait_s is not None:
+            walk[0].wait_cap = wait_s
+        last_problem[0] = None
+
+    def walk_done(T, why, keeping):
+        """A walk ended: (T, None) saved, or (None, why). Returns T or None."""
+        walk[0] = None
+        heartbeat.beat(force=True)
         if T is not None:
             voice_say("Anchor saved. The cat's marker is lined up with your headset now.")
             return T
         if why and why.startswith("stopped"):
+            log.info("Anchor walk stopped")
             return None
         voice_say("That anchor walk didn't work. " + why.split(";")[0].split(".")[0] + ".")
         if keeping:
@@ -317,7 +319,7 @@ def main():
             vr.stop()
             return 1
         else:
-            raw_to_cam = do_anchor()
+            start_walk(wait_s=600.0)  # no anchor yet: the first walk waits longer for the headset
         cam_to_raw = np.linalg.inv(raw_to_cam) if raw_to_cam is not None else None
         vr.add_overlay("icon", resolve_path(oc["icon"]), oc.get("icon_width_m", 0.28))
         vr.add_overlay("ring", resolve_path(oc["ring"]), oc.get("ring_width_m", 0.55))
@@ -452,6 +454,19 @@ def main():
         while True:
             tick = time.perf_counter()
             heartbeat.beat()
+            if walk[0] is not None:  # an anchor walk: one step per update, the cat tracking below carries on
+                try:
+                    done = walk[0].step([c.latest(rotated=False) for c in cams], rig, vr)
+                except Exception as e:  # noqa: BLE001  (the pose model didn't load, say: end the walk, keep tracking)
+                    log.exception("Anchor walk failed")
+                    walk[0].stop()
+                    done = (None, f"it ran into an error ({type(e).__name__}); see the log")
+                if done is not None:
+                    T = walk_done(*done, keeping=raw_to_cam is not None)
+                    if T is not None:
+                        raw_to_cam, cam_to_raw = T, np.linalg.inv(T)
+                        if check is not None:
+                            check.reset()
             # detection runs at detector.rate_hz (a few times a second is plenty for a cat); the overlays,
             # edge arrow and OSC offset follow your head at overlay.update_hz using its last position
             fresh = time.monotonic() - last_det >= det_period
@@ -540,7 +555,7 @@ def main():
                 elif state == "hidden":  # a brief "last seen" doesn't restart its sleep timer; gone for good does
                     motion.update(None, t_look)
                 heading.update(pos if state == "seen" else None, t_look, gone=state == "hidden")
-                if check is not None:
+                if check is not None and walk[0] is None:  # (a walk measures the same thing, and better)
                     if check.on and check.models is None and raw_to_cam is not None and now >= check.next_at:
                         heartbeat.busy(30)  # this step loads the pose model first (a few seconds, once)
                     T = check.step(items, rig, vr, raw_to_cam, now)
@@ -559,7 +574,8 @@ def main():
                 break
             problem = show_health(time.monotonic())
             # a real problem's notice, or the re-anchor one, takes its place
-            show_hint(time.monotonic(), hidden=bool(problem) or (check is not None and check.needs_reanchor))
+            show_hint(time.monotonic(), hidden=bool(problem) or walk[0] is not None
+                      or (check is not None and check.needs_reanchor))
             if vr is not None and cam_to_raw is not None:
                 vr.update_input()
                 M = vr.raw_to_standing()
@@ -609,7 +625,7 @@ def main():
                     vr.place("ring", None, 0)
                     vr.place_on_head("edge", None, 0)
                     prox.reset()
-                if check is not None and check.needs_reanchor:  # a small notice low in your view until the anchor is redone
+                if check is not None and check.needs_reanchor and walk[0] is None:  # a small notice low in your view until the anchor is redone
                     T = np.eye(4)
                     T[:3, 3] = [0.0, -0.35, -1.2]
                     T[:3, :3] = [[1, 0, 0], [0, np.cos(0.3), np.sin(0.3)], [0, -np.sin(0.3), np.cos(0.3)]]
@@ -635,7 +651,9 @@ def main():
                     banner += "  |  %.1f m from you%s" % (dist, {"near": "  CLOSE", "underfoot": "  UNDERFOOT"}.get(level, ""))
                 if state == "seen":
                     banner += "  |  %.2f m/s" % motion.speed
-                if vr is not None and cam_to_raw is None:
+                if walk[0] is not None:
+                    banner += "\n" + walk[0].text
+                elif vr is not None and cam_to_raw is None:
                     banner += "  |  NO ANCHOR: press a"
                 elif check is not None and check.needs_reanchor:
                     banner += "  |  RE-ANCHOR NEEDED: press a"
@@ -702,16 +720,13 @@ def main():
                         saver.close()
                         saver.on = False
                 if key == ord("a") and vr is not None:
-                    vr.place("icon", None, 0)
-                    vr.place("ring", None, 0)
-                    vr.place_on_head("edge", None, 0)
-                    vr.place_on_head("warn", None, 0)
-                    T = do_anchor(keeping=raw_to_cam is not None)
-                    if T is not None:
-                        raw_to_cam, cam_to_raw = T, np.linalg.inv(T)
-                        last_problem[0] = None
-                        check.reset()
-                    heartbeat.beat(force=True)
+                    if walk[0] is not None:  # a or the button again: stop the walk, keep the anchor in use
+                        walk_done(*walk[0].stop(), keeping=raw_to_cam is not None)
+                    else:
+                        vr.place_on_head("warn", None, 0)
+                        if "hint" in vr.overlays:
+                            vr.place_on_head("hint", None, 0)
+                        start_walk()
 
             if now - last_log > 5:
                 lines = summary_lines(stats, items, names, now - last_log, detect.waiting())

@@ -437,7 +437,7 @@ class Backend(QObject):
             return "The tracker isn't running"
         if s.get("error") and s.get("finished"):
             return "The tracker stopped"
-        if s.get("anchoring"):
+        if s.get("anchoring") and not (s.get("cat") or {}).get("level"):  # (the cat stays tracked during the walk)
             return "Anchoring: headset on, walk slowly around the room"
         if s.get("problem"):
             return s["problem"][1].replace("Cat tracker: ", "").capitalize()
@@ -596,6 +596,9 @@ class Backend(QObject):
     def reanchor(self):
         if self._connected:
             self._post("anchor")
+            if self._status.get("anchoring"):  # the same key again stops a walk that's going on
+                self._say("Anchor walk stopped. The previous anchor stays in use.")
+                return
             self._say("Re-anchoring: clear the floor first, then put the headset on and walk slowly around the room. "
                       "It says when it has enough. If the walk doesn't work, the previous anchor stays in use.")
 

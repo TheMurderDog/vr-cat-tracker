@@ -50,98 +50,104 @@ START_SAY = "Good. Keep walking slowly around the room."
 WORN_MOVE_M = 0.25  # the headset must have moved this far while worn before the walk counts (not still on a desk)
 
 
-def wait_for_headset(vr, log, show=None, say=None, cap_s=600.0, now=time.monotonic):
-    """Wait until SteamVR says the headset is tracked, on someone's head (its proximity sensor) and moving: only then
-    do head sightings line up with it. True when ready, False on q / closing or after cap_s."""
-    t0, start, said = now(), None, False
-    while now() - t0 < cap_s:
+class Walk:
+    """The anchor walk, one step per tracker update, so the cat tracker keeps finding the cat (marker, ring,
+    buzz) the whole time: you're walking around the room, which is when it's needed most.
+
+    First it waits until SteamVR says the headset is tracked, on someone's head (its proximity sensor) and has
+    moved WORN_MOVE_M: only then do head sightings line up with it. Then each step runs the camera core's pose
+    model on the cameras' latest pictures and pairs the head it finds with the headset, until anchor.samples
+    sightings. `step` gives None while it goes on, then (4x4 raw->camera, None) for a good walk (saved, the old
+    one backed up first) or (None, why it didn't work, in plain words). `text` is a line for the window."""
+
+    def __init__(self, cfg, log, say=None, now=time.monotonic):
+        ac = cfg["cat"]["anchor"]
+        self.cfg, self.log, self.say, self.now = cfg, log, say, now
+        self.o = np.asarray(cfg["fusion"].get("headset_to_head_m", [0.0, 0.0, 0.05]), float)
+        self.need, self.timeout = int(ac.get("samples", 300)), float(ac.get("timeout_s", 90))
+        self.wait_cap = float(ac.get("wait_s", 120))
+        self.models = self.per_cam = None
+        self.raw, self.cam = [], []
+        self.phase, self.t0, self.start, self.last_log = "wait", now(), None, 0.0
+        self.text = "Anchor walk: waiting for the headset (clear the floor, put it on, then walk slowly where it's clear)"
+        self.last_seq = None
+        if say is not None:
+            say(WAIT_SAY)
+
+    def stop(self):
+        self.models = self.per_cam = None
+        return None, "stopped"
+
+    def step(self, items, rig, vr):
+        """items: the cameras' latest (picture, time, number), as camera.latest(rotated=False) gives them."""
+        now = self.now()
         hmd = vr.headset()
         worn = hmd is not None and vr.worn()
-        if worn:
-            if start is None:
-                start = hmd[:3, 3].copy()
-            elif np.linalg.norm(hmd[:3, 3] - start) >= WORN_MOVE_M:
-                log.info("Headset on and moving: starting the anchor walk")
-                return True
-        else:
-            start = None
-        if not said and say is not None:
-            say(WAIT_SAY)
-            said = True
-        text = ("Headset on: now walk slowly around the room" if worn else
-                "Waiting for the headset: clear the floor, put it on, then walk slowly where it's clear")
-        if show is not None and show(None, None, text) is False:
-            return False
-        time.sleep(0.05)
-    return False
+        if self.phase == "wait":
+            if now - self.t0 > self.wait_cap:
+                self.models = self.per_cam = None
+                self.log.warning("Anchor walk: the headset wasn't put on and moved within %.0f s", self.wait_cap)
+                return None, (f"the headset wasn't on and moving within {self.wait_cap:.0f} s. Put it on, "
+                              "then start the walk again")
+            if self.models is None:  # a few seconds, once (the tracker keeps the watchdog told)
+                self.log.info("Loading the camera core's pose model for the anchor walk...")
+                pc = self.cfg["pose"]
+                self.models = baseline.PoseModels(pc, device=f"cuda:{int(self.cfg.get('gpu', {}).get('device_id', 0))}")
+                self.per_cam = [baseline.CameraPose(self.models, pc) for _ in items]
+                self.last_seq = [-1] * len(items)
+            if not worn:
+                self.start = None
+                return None
+            self.text = "Anchor walk: headset on, now walk slowly around the room"
+            if self.start is None:
+                self.start = hmd[:3, 3].copy()
+                return None
+            if np.linalg.norm(hmd[:3, 3] - self.start) < WORN_MOVE_M:
+                return None
+            self.log.info("Headset on and moving: starting the anchor walk")
+            if self.say is not None:
+                self.say(START_SAY)
+            self.phase, self.t0, self.last_log = "walk", now, now
+        if now - self.t0 > self.timeout:
+            self.models = self.per_cam = None
+            self.log.warning("Anchor timed out with %d of %d head sightings", len(self.raw), self.need)
+            return None, (f"the cameras only saw your head {len(self.raw)} of {self.need} times in {self.timeout:.0f} s. "
+                          "Walk slowly where two or more cameras see you")
+        if not any(it is not None and it[2] != self.last_seq[i] for i, it in enumerate(items)):
+            return None  # no new pictures since the last step
+        for i, it in enumerate(items):
+            if it is not None:
+                self.last_seq[i] = it[2]
+                if self.per_cam[i].needs_detect():
+                    self.per_cam[i].detect(it[0])
+        fc = self.cfg["fusion"]
+        run = [i for i, it in enumerate(items) if it is not None and self.per_cam[i].bbox is not None]
+        views = [None] * len(items)
+        if run:
+            for i, (kp, sc) in zip(run, self.models.pose_batch([items[i][0] for i in run],
+                                                                [self.per_cam[i].bbox for i in run])):
+                kp, sc = self.per_cam[i].update(items[i][0].shape, kp, sc)
+                views[i] = (kp, sc) if kp is not None else None
+        J, _, _, _ = triangulate(rig, views, float(fc.get("keypoint_score", 0.3)),
+                                 float(fc.get("max_reprojection_px", 15)), int(fc.get("min_views", 2)))
+        head = align.head_point(J)
+        if head is not None and worn:  # taken off for a moment: those don't count
+            self.raw.append(hmd[:3, 3] + hmd[:3, :3] @ self.o)
+            self.cam.append(head)
+        if now - self.last_log > 2:
+            self.log.info("  anchor: %d / %d head sightings", len(self.raw), self.need)
+            self.last_log = now
+        self.text = f"Anchor walk: keep walking slowly ({100 * len(self.raw) // self.need}%)"
+        if len(self.raw) < self.need:
+            return None
+        self.models = self.per_cam = None
+        return finish(self.cfg, np.array(self.raw), np.array(self.cam), vr, self.log)
 
 
-def collect(cfg, cams, rig, vr, log, show=None, say=None):
-    """Run the camera core's pose model until enough head sightings are paired with the raw headset pose (only
-    while it's worn). Returns (raw_pts, cam_pts) arrays, or (None, reason in plain words) on timeout / q."""
-    pc, fc, ac = cfg["pose"], cfg["fusion"], cfg["cat"]["anchor"]
-    o = np.asarray(fc.get("headset_to_head_m", [0.0, 0.0, 0.05]), float)
-    need, timeout = int(ac.get("samples", 300)), float(ac.get("timeout_s", 90))
-    log.info("Loading the camera core's pose model for the anchor (headset on, walk slowly around the room)...")
-    models = baseline.PoseModels(pc, device=f"cuda:{int(cfg.get('gpu', {}).get('device_id', 0))}")
-    per_cam = [baseline.CameraPose(models, pc) for _ in cams]
-    raw_pts, cam_pts = [], []
-    last_seq = [-1] * len(cams)
-    if not wait_for_headset(vr, log, (lambda it, vw, text: show(it, vw, text)) if show else None, say):
-        del models, per_cam
-        return None, "stopped before the walk began"
-    if say is not None:
-        say(START_SAY)
-    t0 = last_log = time.monotonic()
-    try:
-        while len(raw_pts) < need:
-            if time.monotonic() - t0 > timeout:
-                log.warning("Anchor timed out with %d of %d head sightings", len(raw_pts), need)
-                return None, (f"the cameras only saw your head {len(raw_pts)} of {need} times in {timeout:.0f} s. "
-                              "Walk slowly where two or more cameras see you")
-            items = [c.latest(rotated=False) for c in cams]
-            if not any(it is not None and it[2] != last_seq[i] for i, it in enumerate(items)):
-                time.sleep(0.002)
-                continue
-            for i, it in enumerate(items):
-                if it is not None:
-                    last_seq[i] = it[2]
-            for i, it in enumerate(items):  # cheap enough here: the cat detector isn't running yet
-                if it is not None and per_cam[i].needs_detect():
-                    per_cam[i].detect(it[0])
-            run = [i for i, it in enumerate(items) if it is not None and per_cam[i].bbox is not None]
-            views = [None] * len(cams)
-            if run:
-                for i, (kp, sc) in zip(run, models.pose_batch([items[i][0] for i in run], [per_cam[i].bbox for i in run])):
-                    kp, sc = per_cam[i].update(items[i][0].shape, kp, sc)
-                    views[i] = (kp, sc) if kp is not None else None
-            J, _, _, _ = triangulate(rig, views, float(fc.get("keypoint_score", 0.3)),
-                                     float(fc.get("max_reprojection_px", 15)), int(fc.get("min_views", 2)))
-            head = align.head_point(J)
-            hmd = vr.headset()
-            if head is not None and hmd is not None and vr.worn():  # taken off for a moment: those don't count
-                raw_pts.append(hmd[:3, 3] + hmd[:3, :3] @ o)
-                cam_pts.append(head)
-            now = time.monotonic()
-            if now - last_log > 2:
-                log.info("  anchor: %d / %d head sightings", len(raw_pts), need)
-                last_log = now
-            if show is not None and show(items, views, f"Anchoring: keep walking slowly ({100 * len(raw_pts) // need}%)") \
-                    is False:
-                return None, "stopped"
-            time.sleep(1 / 30)  # 30 sightings a second is plenty while walking
-    finally:
-        del models, per_cam
-    return np.array(raw_pts), np.array(cam_pts)
-
-
-def run(cfg, cams, rig, vr, log, show=None, say=None):
-    """Wait for the headset, collect, fit, and save only a good fit (the old anchor is backed up first). Returns
+def finish(cfg, raw, cam, vr, log):
+    """Fit a walk's sightings and save only a good fit (the old anchor is backed up first). Returns
     (the 4x4 raw->camera transform, None), or (None, why it didn't work, in plain words)."""
     ac = cfg["cat"]["anchor"]
-    raw, cam = collect(cfg, cams, rig, vr, log, show, say)
-    if raw is None:
-        return None, cam
     T, resid, kept, spread = fit_yaw(raw, cam)
     log.info("Anchor: median error %.0f mm over %d sightings, walked %.2f m across", 1000 * resid, kept, spread)
     if spread < float(ac.get("min_spread_m", 0.8)):
@@ -237,13 +243,19 @@ class AnchorCheck:
     raw tracking space is tied to the base stations, so SteamVR room setup and play space moves never
     touch it. So this stays quiet and fixes what it can by itself:
 
+    - off by less than watch_m: fine. Off by watch_m to fix_min_m: nothing changes yet, but its sightings
+      start a pool (below). One check is only 20 sightings from one spot and one posture, so it
+      reads a few cm off even when nothing moved (Nov 2026, one setup: median 22 mm, 1 check in 4 over 30 mm,
+      1 in 20 over 50 mm). fix_min_m sits above that, so one check below it changes nothing by itself.
     - off by a little (fix_min_m to fix_max_m), the same way in two checks in a row: the anchor is shifted
       by that much and saved. No notice.
-    - off in a way a shift can't fix (the room's turn changed): the sightings from your normal moving
-      around are pooled, and once there are refit_samples of them covering min_spread_m it redoes the whole
-      anchor from them. No notice.
-    - only when neither works does `needs_reanchor` turn True (`off` is the same thing) with a one-line
-      `reason`, and the tracker shows a notice asking for a walk-around.
+    - off by more than watch_m: the sightings are pooled (later checks add theirs too, good or not), and once there are
+      refit_samples of them covering min_spread_m, the pool decides. If the saved anchor fits the pool, it
+      stays and all is settled. If not, the whole anchor is redone from the pool. No notice either way.
+    - only two things ask for a walk-around (`needs_reanchor` turns True, `off` is the same thing, with a
+      one-line `reason`, and the tracker shows a notice): off by more than fix_max_m in two checks in a row,
+      or a pool that covers the room and that neither the saved anchor nor a redo fits. Shifts that don't
+      hold aren't a reason on their own: posture moves one check by a few cm, and the pool settles it.
 
     At startup `startup(vr)` compares SteamVR's base station map with the one the anchor was made in. A
     different map means raw space itself changed, so it asks for a re-anchor straight away, unless the
@@ -261,12 +273,14 @@ class AnchorCheck:
         self.first_after = float(kc.get("first_after_s", 30))
         self.need = int(kc.get("samples", 20))
         self.window = float(kc.get("window_s", 20))
-        self.fix_min = float(kc.get("fix_min_m", 0.03))
+        self.fix_min = float(kc.get("fix_min_m", 0.05))
+        self.watch = min(float(kc.get("watch_m", 0.03)), self.fix_min)
         self.fix_max = float(kc.get("fix_max_m", 0.30))
         self.agree = float(kc.get("agree_m", 0.04))
         self.max_scatter = float(kc.get("max_scatter_m", 0.08))
         self.min_spread = float(ac.get("min_spread_m", 0.8))
         self.refit_samples = int(kc.get("refit_samples", 100))
+        self.refit_gain = float(kc.get("refit_gain_m", 0.008))
         self.max_resid = float(ac.get("max_residual_m", 0.06))
         self.o = np.asarray(cfg["fusion"].get("headset_to_head_m", [0.0, 0.0, 0.05]), float)
         self.models = self.per_cam = None
@@ -285,7 +299,7 @@ class AnchorCheck:
 
     def _clear_fixes(self):
         self.pending = None          # offset seen by the last check, waiting for a second check to agree
-        self.fixes_in_a_row = 0      # shifts that didn't hold: a sign the turn is off, not just the position
+        self.fixes_in_a_row = 0      # shifts since things last settled (for the log)
         self.big_in_a_row = 0
         self.good_in_a_row = 0
         self.pool_raw, self.pool_cam = [], []
@@ -351,7 +365,8 @@ class AnchorCheck:
         if len(self.raw) >= self.need:
             T2 = self._judge(np.array(self.raw), np.array(self.cam), raw_to_cam, vr)
             # while something is off or unconfirmed, check again soon, so a fix takes a minute or two, not 15
-            unsettled = self.pool_raw or self.pending is not None or self._map_changed or self.needs_reanchor
+            unsettled = ((self.pool_raw and self.good_in_a_row < 3) or self.pending is not None
+                         or self._map_changed or self.needs_reanchor)
             self.started, self.next_at = None, now + (self.recheck if unsettled else self.every)
             return T2
         if now - self.started > self.window:  # not enough sightings (headset off, out of view): try later
@@ -362,6 +377,39 @@ class AnchorCheck:
         self.pool_raw.extend(raw)
         self.pool_cam.extend(cam)
         del self.pool_raw[:-1500], self.pool_cam[:-1500]
+
+    def _settle(self, T, vr):
+        """With refit_samples pooled sightings covering min_spread_m: True if the saved anchor T fits them about
+        as well as a redo would (kept, all settled), a new 4x4 if a redo fits them clearly better (saved), and
+        a notice if neither fits. Pooled from several checks and places, posture's few cm average out.
+        None while the pool is too small or too bunched up to say."""
+        if len(self.pool_raw) < self.refit_samples:
+            return None
+        pr, pc = np.array(self.pool_raw), np.array(self.pool_cam)
+        T2, resid, kept, spread = fit_yaw(pr, pc)
+        if spread < self.min_spread:
+            return None
+        now_err = float(np.median(np.linalg.norm(pc - (pr @ T[:3, :3].T + T[:3, 3]), axis=1)))
+        if now_err <= resid + self.refit_gain:  # a redo wouldn't fit them much better: the anchor is right
+            self.log.info("Anchor check: the anchor fits your last %d sightings (%.0f mm, a redo %.0f mm, %.2f m "
+                          "across); keeping it", len(pr), 1000 * now_err, 1000 * resid, spread)
+            if self._map_changed is not None:
+                update(self.cfg, universe_id=self._map_changed[1])
+                self._map_changed = None
+            self._fine()
+            return True
+        if resid <= self.max_resid:
+            self.log.info("Anchor: redone quietly from your normal moving around (%.0f mm error, %d sightings, "
+                          "%.2f m across; the old one was %.0f mm off)", 1000 * resid, kept, spread, 1000 * now_err)
+            save(self.cfg, T2, resid, kept, spread, universe_id=_universe(vr))
+            self._map_changed = None
+            self.corrected_m += now_err
+            self._fine()
+            return T2
+        self._ask("the anchor is %.0f cm off around the room and can't be fixed without a walk "
+                  "(cameras or base stations moved?)" % (100 * now_err))
+        del self.pool_raw[:], self.pool_cam[:]  # start a fresh pool, so a later fix is judged on new sightings
+        return None
 
     def _judge(self, raw, cam, T, vr):
         r = cam - (raw @ T[:3, :3].T + T[:3, 3])
@@ -388,25 +436,26 @@ class AnchorCheck:
                 self._fine()
                 return None
             self.good_in_a_row += 1
-            if not self.pool_raw or self.good_in_a_row >= 3:  # settled: fits wherever you've been lately
+            if not self.pool_raw and err <= self.watch:
                 self._fine()
-            else:  # fits here after a shift, but a wrong turn only shows elsewhere: keep collecting
-                self._pool(raw, cam)
+                return None
+            # close enough here (maybe after a shift), but a wrong turn only shows elsewhere: pool until the
+            # pool covers the room and decides; after 3 good checks the notice goes and checks slow down
+            self._pool(raw, cam)
+            settled = self._settle(T, vr)
+            if settled is not None and settled is not True:
+                return settled
+            if settled is None and self.good_in_a_row >= 3 and self.needs_reanchor:
+                self.log.info("Anchor check: the anchor fits again, notice cleared")
+                self.needs_reanchor, self.reason = False, ""
             return None
         self.good_in_a_row = 0
 
-        # off: pool the sightings, and redo the whole anchor from them once you've moved around enough
+        # off: pool the sightings; once they cover the room, they decide (see _settle)
         self._pool(raw, cam)
-        if len(self.pool_raw) >= self.refit_samples:
-            T2, resid, kept, spread = fit_yaw(np.array(self.pool_raw), np.array(self.pool_cam))
-            if spread >= self.min_spread and resid <= self.max_resid:
-                self.log.info("Anchor: redone quietly from your normal moving around (%.0f mm error, %d sightings, "
-                              "%.2f m across)", 1000 * resid, kept, spread)
-                save(self.cfg, T2, resid, kept, spread, universe_id=_universe(vr))
-                self._map_changed = None
-                self.corrected_m += err
-                self._fine()
-                return T2
+        settled = self._settle(T, vr)
+        if settled is not None or self.needs_reanchor:
+            return None if settled is True or settled is None else settled
 
         if err <= self.fix_max:
             self.big_in_a_row = 0
@@ -418,10 +467,8 @@ class AnchorCheck:
                 self.fixes_in_a_row += 1
                 self.pending = None
                 update(self.cfg, T2)
-                self.log.info("Anchor: shifted by %.0f mm to match your head (fix %d in a row)",
+                self.log.info("Anchor: shifted by %.0f mm to match your head (shift %d since it last settled)",
                               1000 * float(np.linalg.norm(shift)), self.fixes_in_a_row)
-                if self.fixes_in_a_row >= 3:
-                    self._ask("the room's turn looks off and moving around hasn't fixed it yet")
                 return T2
             self.pending = off_vec
             return None

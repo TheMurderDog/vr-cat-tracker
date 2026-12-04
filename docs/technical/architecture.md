@@ -59,12 +59,17 @@ Each loop of `cat_tracker.run`:
    around the vertical plus an offset), made by pairing your head as the cameras see it (the pose model, `pose`)
    with the headset's raw pose. It is made once, during setup (headset on, about 20 s of walking), saved to
    `my_data/tracker/anchor.json` and reused by every later start (the walk-around happens only when none is saved,
-   or with `--new-anchor` or `a`; `--reuse-anchor` is still accepted and does nothing). Raw space is fixed to the
+   or with `--new-anchor` or `a`; `--reuse-anchor` is still accepted and does nothing). The walk (`anchor.Walk`) takes one step per
+   update of the main loop, so the cat's marker, ring and buzz carry on (with the previous anchor, if any) while you
+   walk; `a` again stops it, and it gives up after `anchor.wait_s` if the headset isn't on and moving. Raw space is fixed to the
    base stations, so running SteamVR's Room Setup again doesn't affect it; a bumped camera, a moved base station
    or a rebuilt base station map does. `AnchorCheck` measures it every `anchor_check.every_s` while you wear the
    headset: off by `fix_min_m` to `fix_max_m` the same way twice (within `agree_m`), it is shifted and saved
-   quietly; otherwise `refit_samples` pooled sightings covering `anchor.min_spread_m` refit it quietly. Only when
-   neither works does it ask for a re-anchor (a notice in VR, and the window banner). At startup it compares
+   quietly. Any check over `watch_m` starts a pool of sightings; once `refit_samples` of them cover
+   `anchor.min_spread_m`, the pool decides: the anchor stays if it fits, or is refit quietly from the pool. It
+   asks for a re-anchor (a notice in VR, and the window banner) only when it is off by more than `fix_max_m` in
+   two checks in a row, or when neither the anchor nor a refit fits a pool that covers the room. One check alone
+   reads a few cm off with nothing moved (posture), so shifts that don't hold are not a reason. At startup it compares
    SteamVR's base station map id (`Prop_CurrentUniverseId`, saved as `universe_id` in the anchor file) and asks
    at once if it changed, unless the first check shows the anchor still fits.
 6. **Show.** `cat_tracker.vrlink` converts raw space to the current standing space every update (`overlay.update_hz`)
