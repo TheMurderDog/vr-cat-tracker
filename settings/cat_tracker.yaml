@@ -7,6 +7,8 @@ logging:
   console_level: INFO
   file_level: DEBUG
   keep_last: 50
+  load_line: true           # every 5 s, what the tracker costs this PC (processor per part, RAM) and every 5 minutes its
+                            # graphics memory, in the log only (see engine\cat_tracker\loadlog.py). false: left out
 
 cameras:                    # overrides of settings/cameras.yaml's camera settings, for the cat tracker's runs only
   fps: full                 # full = the cameras' normal speed. Leave as is (developers: see docs/technical)

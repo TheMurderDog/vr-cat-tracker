@@ -194,6 +194,9 @@ def main():
     strong = float(dc.get("score", 0.2))
     det = CatDetector({**dc, "score": min(strong, float(dc.get("weak_score", 0.08)))}, resolve_path(dc["model"]), [("CUDAExecutionProvider", {"device_id": dev}), "CPUExecutionProvider"])
     log.info("Cat model loaded: %s", dc["model"])
+    from cat_tracker.loadlog import LoadLog
+    load = LoadLog(names, log, enabled=bool(get(cfg, "logging.load_line", True)))  # what the tracker costs, in its log
+    load.card_memory("after the cat model loaded")
     from cat_tracker.gpu_stats import GpuStats, describe as gpu_line
     gpu = GpuStats(dev)  # memory, load and temperature in the log: what competes with detection when it slows
     gpu_logged = 0.0
@@ -786,6 +789,9 @@ def main():
             if now - last_log > 5:
                 lines = summary_lines(stats, items, names, now - last_log, detect.waiting())
                 log.info("%s", lines[0])
+                load_line = load.line()
+                if load_line:
+                    log.info("  %s", load_line)
                 slow = bool(stats["det_ms"]) and np.mean(stats["det_ms"]) >= 80  # usually ~30 ms
                 if gpu.lib is not None and (slow or now - gpu_logged >= 30):
                     log.info("  graphics card: %s%s", gpu_line(gpu.read()), " (detection slow)" if slow else "")

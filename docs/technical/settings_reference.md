@@ -136,6 +136,7 @@ Paths are relative to the top folder unless absolute.
 | `logging.console_level` | `INFO` |  |
 | `logging.file_level` | `DEBUG` |  |
 | `logging.keep_last` | `50` |  |
+| `logging.load_line` | `true` | every 5 s, what the tracker costs this PC (processor per part, RAM), and every 5 minutes its graphics memory, in the log only (`cat_tracker.loadlog`). `false` leaves it out |
 | `cameras` |  | overrides of settings/cameras.yaml's camera settings, for the cat tracker's runs only |
 | `cameras.fps` | `full` | `full`: the same speed as setup and calibration (`settings/cameras.yaml`). `auto` is EXPERIMENTAL and deliberately not named in the settings file: it asks each camera for 30 fps to save CPU, falling back to the normal speed if those frames don't arrive, are black or frozen, or aren't the calibrated size; a camera that changes its sensor crop at 30 would still silently break the calibration, so check the view and `3_check_calibration.bat`. A number forces one speed, never below 30. Details and test results: architecture.md, Frame rate |
 | `reset_white_balance` | `true` | with a fixed white_balance_k: at start, toggle auto white balance on and off, then set it again (some drivers keep an old value otherwise). Does nothing when white balance is automatic |
