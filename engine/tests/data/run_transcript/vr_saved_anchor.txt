@@ -3,7 +3,9 @@
     1000 ms  add_overlay ring ring.png width [550]
     1000 ms  add_overlay edge edge_arrow.png width [70]
     1000 ms  add_overlay warn anchor_warning.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
     1000 ms  add_overlay health notice_health.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
     1000 ms  add_overlay hint notice_hint.png width [400]
     1000 ms  setup_haptics actions.json
     1000 ms  started process: python -m cat_tracker.watchdog --pid PID --hang-s 3.0
@@ -900,6 +902,7 @@
    18000 ms  place icon at [-770 491 640] rot [425 0 905 0 1000 0 -905 0 425] alpha% 100
    18000 ms  place ring at [-770 60 640] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
    18000 ms  place_on_head edge at [-220 -482 -848] rot [-352 910 220 -771 -415 482 530 -0 848] alpha% 90
+   18053 ms  notice drawn: Cat tracker: camera stopped / Not sending pictures: east / Tracking with the other cameras only.
    18053 ms  set_image health notice_health_#.png
    18053 ms  place_on_head health at [0 -200 -1200] rot [1000 0 0 0 989 149 0 -149 989] alpha% 90
    18053 ms  place icon at [-784 493 639] rot [418 0 908 0 1000 0 -908 0 418] alpha% 100
@@ -1266,6 +1269,7 @@
    22287 ms  banner: cat at x -0.50  z 1.20  height 0.15 m  |  1.4 m from you  |  0.01 m/s
    22553 ms  banner: cat at x -0.50  z 1.20  height 0.15 m  |  1.4 m from you  |  0.00 m/s
    22667 ms  set_image icon cat.png
+   27067 ms  notice drawn: Cat tracker: position not updating / The graphics card is too busy right now. / The cat marker may show an old spot. / Lowering your game's graphics settings can help.
    27067 ms  place_on_head health at [0 -200 -1200] rot [1000 0 0 0 989 149 0 -149 989] alpha% 90
    27067 ms  place icon at [-1429 504 649] rot [223 0 975 0 1000 0 -975 0 223] alpha% 60
    27067 ms  place ring at [-1429 60 649] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 60

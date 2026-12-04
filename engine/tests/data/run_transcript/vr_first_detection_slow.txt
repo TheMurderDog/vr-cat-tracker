@@ -3,7 +3,9 @@
     1000 ms  add_overlay ring ring.png width [550]
     1000 ms  add_overlay edge edge_arrow.png width [70]
     1000 ms  add_overlay warn anchor_warning.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
     1000 ms  add_overlay health notice_health.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
     1000 ms  add_overlay hint notice_hint.png width [400]
     1000 ms  setup_haptics actions.json
     1000 ms  started process: python -m cat_tracker.watchdog --pid PID --hang-s 3.0

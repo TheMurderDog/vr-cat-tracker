@@ -14,7 +14,7 @@ The real run.main runs for a scripted stretch of pretend time. Only its edges ar
 - my_data: a fresh temporary folder (settings/ is read from the repository, as shipped).
 
 What is recorded: each VR call when it differs from the last call of the same kind for the same overlay (positions
-in mm), what the voice says, keys the window handled, window pictures shown, files written in my_data (names with
+in mm), the words of each VR notice drawn, what the voice says, keys the window handled, window pictures shown, files written in my_data (names with
 the digits blanked), and main()'s return value. Each line starts with the pretend time since start. Every number is a whole number (ms, mm, thousandths of a
 rotation matrix, percent), compared to within 2 so that small floating point differences between PCs don't count.
 
@@ -525,6 +525,12 @@ def run_scenario(name, spec, prepare=None):
         rec.add("banner: " + " / ".join(str(banner or "").splitlines()), key="banner")
         return real_tiles(*a, **k)
 
+    real_notice = run.render_notice
+
+    def render_notice(path, title, lines=(), **k):  # what a VR notice says (its file name has a random part)
+        rec.add(f"notice drawn: {title} / {' / '.join(lines)}")
+        return real_notice(path, title, lines, **k)
+
     def imshow(_win, img):
         shown[0] += 1
         if img is not None:
@@ -549,7 +555,7 @@ def run_scenario(name, spec, prepare=None):
         (time, "time", lambda: EPOCH + clock.now() - START), (time, "sleep", clock.sleep),
         (config, "REPO_ROOT", root), (config, "DATA", data),
         (feet, "FEET_FILE", data / "tracker" / "feet.json"),
-        (run, "open_cameras", fake_open_cameras), (run, "tiles", tiles), (camera_mod, "wait_for_any", lambda *a, **k: True),
+        (run, "open_cameras", fake_open_cameras), (run, "tiles", tiles), (run, "render_notice", render_notice), (camera_mod, "wait_for_any", lambda *a, **k: True),
         (detect_loop, "DetectLoop", FakeDetectLoop), (gpu_stats, "GpuStats", NoGpu),
         (baseline, "prepare_onnxruntime", lambda *a, **k: None), (baseline, "PoseModels", NoPoseModels),
         (run, "CatDetector", lambda *a, **k: object()),
