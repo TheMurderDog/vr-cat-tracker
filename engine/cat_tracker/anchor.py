@@ -22,6 +22,7 @@ import numpy as np
 
 from fusion import align
 from fusion.triangulate import triangulate
+from cat_tracker.slowlog import SlowLog
 from pose import baseline
 
 
@@ -91,10 +92,12 @@ class Walk:
                               "then start the walk again")
             if self.models is None:  # a few seconds, once (the tracker keeps the watchdog told)
                 self.log.info("Loading the camera core's pose model for the anchor walk...")
+                t0 = time.perf_counter()
                 pc = self.cfg["pose"]
                 self.models = baseline.PoseModels(pc, device=f"cuda:{int(self.cfg.get('gpu', {}).get('device_id', 0))}")
                 self.per_cam = [baseline.CameraPose(self.models, pc) for _ in items]
                 self.last_seq = [-1] * len(items)
+                self.log.info("  anchor walk: pose model loaded in %.1f s", time.perf_counter() - t0)
             if not worn:
                 self.start = None
                 return None
@@ -291,6 +294,9 @@ class AnchorCheck:
         self.error_m = None
         self.corrected_m = 0.0      # how far quiet corrections have moved the anchor this run
         self._map_changed = None    # (saved id, current id) while a base station map change is unconfirmed
+        self.held = None            # why a due check is held back (the graphics card can't keep up), or None
+        self.took = []              # seconds each sighting of the running check took
+        self.slow = SlowLog(log)
         self._clear_fixes()
 
     @property
@@ -328,17 +334,44 @@ class AnchorCheck:
             self._ask("SteamVR's base station map changed since the anchor was made (base stations moved?)")
 
     def _load(self, n):
+        t0 = time.perf_counter()
         pc = self.cfg["pose"]
         self.models = baseline.PoseModels(pc, device=f"cuda:{int(self.cfg.get('gpu', {}).get('device_id', 0))}")
         self.per_cam = [baseline.CameraPose(self.models, pc) for _ in range(n)]
+        self.log.info("Anchor check: pose model loaded in %.1f s", time.perf_counter() - t0)
+
+    def due(self, now):
+        """True when step() would do pose work now (a check is due or running)."""
+        return self.on and now >= self.next_at
+
+    def hold(self, now, why):
+        """Not now: the graphics card can't keep up (why says how). On Dec 3 2026 the main loop froze for 13 s
+        under load right when a check was due, and each sighting under load held the loop about 1 s. A check
+        that was running starts over (its sightings were taken under load, from slow pictures); the next step()
+        after the card keeps up again runs it. Call only while due(now)."""
+        if self.held is None:
+            self.log.info("Anchor check held back: %s. It runs once the graphics card keeps up again", why)
+        self.held = why
+        if self.started is not None:
+            self.started, self.raw, self.cam, self.took = None, [], [], []
+
+    def _took_line(self):
+        if self.took:
+            t = sorted(self.took)
+            self.log.info("  anchor check: %d sightings took %.0f ms each (middle), the longest %.0f ms",
+                          len(t), 1000 * t[len(t) // 2], 1000 * t[-1])
+        self.took = []
 
     def step(self, items, rig, vr, raw_to_cam, now):
         """Call at each detection. Adds at most one head sighting while a check is running.
         Returns a corrected 4x4 raw->camera anchor when it fixed one (already saved), else None."""
         if not self.on or raw_to_cam is None or now < self.next_at:
             return None
+        if self.held is not None:
+            self.log.info("Anchor check: the graphics card keeps up again; checking now")
+            self.held = None
         if self.started is None:
-            self.started, self.raw, self.cam = now, [], []
+            self.started, self.raw, self.cam, self.took = now, [], [], []
         if self.models is None:
             try:
                 self._load(len(items))
@@ -348,6 +381,7 @@ class AnchorCheck:
                 return None
         hmd = vr.headset() if vr.worn() else None  # a headset left on the desk still reports a pose
         if hmd is not None:
+            t0 = time.perf_counter()
             fc = self.cfg["fusion"]
             views = [None] * len(items)
             run = [i for i, it in enumerate(items) if self.per_cam[i].detect(it[0])]  # fresh box every time
@@ -362,7 +396,11 @@ class AnchorCheck:
             if head is not None:
                 self.raw.append(hmd[:3, 3] + hmd[:3, :3] @ self.o)
                 self.cam.append(head)
+            dt = time.perf_counter() - t0
+            self.took.append(dt)
+            self.slow.took("anchor check sighting", dt, f"{len(run)} cameras with a person")
         if len(self.raw) >= self.need:
+            self._took_line()
             T2 = self._judge(np.array(self.raw), np.array(self.cam), raw_to_cam, vr)
             # while something is off or unconfirmed, check again soon, so a fix takes a minute or two, not 15
             unsettled = ((self.pool_raw and self.good_in_a_row < 3) or self.pending is not None
@@ -370,6 +408,7 @@ class AnchorCheck:
             self.started, self.next_at = None, now + (self.recheck if unsettled else self.every)
             return T2
         if now - self.started > self.window:  # not enough sightings (headset off, out of view): try later
+            self._took_line()
             self.started, self.next_at = None, now + self.every
         return None
 
@@ -483,5 +522,6 @@ class AnchorCheck:
         """After a new anchor: clear the notice and check again later."""
         self.needs_reanchor, self.reason, self.started = False, "", None
         self._map_changed = None
+        self.held, self.took = None, []
         self._clear_fixes()
         self.next_at = time.monotonic() + self.every

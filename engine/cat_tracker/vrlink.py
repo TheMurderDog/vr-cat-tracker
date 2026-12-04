@@ -7,6 +7,7 @@ so dragging or turning the play space never moves its marker away from the real 
 SteamVR must already be running; this attaches to it as an overlay app and never launches it.
 """
 
+import functools
 import logging
 import math
 import threading
@@ -15,9 +16,23 @@ import time
 import numpy as np
 import openvr
 
+from cat_tracker.slowlog import SlowLog
+
 RAW = openvr.TrackingUniverseRawAndUncalibrated
 STANDING = openvr.TrackingUniverseStanding
 log = logging.getLogger("cat_tracker")
+SLOW = SlowLog(log)  # a SteamVR call over 0.5 s gets a log line (it holds up whatever called it)
+
+
+def _timed(fn):
+    @functools.wraps(fn)
+    def timed(self, *a, **k):
+        t0 = time.perf_counter()
+        try:
+            return fn(self, *a, **k)
+        finally:
+            SLOW.took("SteamVR call " + fn.__name__, time.perf_counter() - t0)
+    return timed
 
 
 def _m44(m34):
@@ -54,6 +69,7 @@ class VRLink:
                         "(%d so far)", what, type(e).__name__, self.refused["n"])
             self.refused["logged"] = now
 
+    @_timed
     def quit_requested(self):
         """True once SteamVR asks overlay apps to close (it's shutting down)."""
         ev = openvr.VREvent_t()
@@ -90,6 +106,7 @@ class VRLink:
             if log:
                 log.warning("SteamVR Input not available for vibration (%s); using the older controller pulse", e)
 
+    @_timed
     def update_input(self):
         """Keeps the action set active; call every update."""
         if self.input is not None:
@@ -99,6 +116,7 @@ class VRLink:
                 except Exception:  # noqa: BLE001
                     pass
 
+    @_timed
     def sticks(self):
         """How far the further-pushed thumbstick is from centre (0..1), or 1 while a button other than a
         grip or trackpad is pressed, read fresh; None if SteamVR Input isn't set up or gives no controller data (no
@@ -151,6 +169,7 @@ class VRLink:
             if i != openvr.k_unTrackedDeviceIndexInvalid:
                 self.sys.triggerHapticPulse(i, 0, min(int(seconds * 1e6), 3999))  # the old API caps a pulse at ~4 ms
 
+    @_timed
     def headset(self, universe=RAW):
         """4x4 headset pose in the given universe, or None if it isn't tracking."""
         p = self.sys.getDeviceToAbsoluteTrackingPose(universe, 0, openvr.k_unMaxTrackedDeviceCount)[
@@ -184,6 +203,7 @@ class VRLink:
                 out[i] = np.ctypeslib.as_array(p.mDeviceToAbsoluteTracking.m)[:3, 3].copy()
         return out
 
+    @_timed
     def worn(self):
         """True while the headset's proximity sensor says it's on someone's head."""
         try:
@@ -202,6 +222,7 @@ class VRLink:
             return None
         return int(u) or None
 
+    @_timed
     def raw_to_standing(self):
         """4x4 that takes raw-space points to the current standing space (changes when the play space moves)."""
         return _m44(self.sys.getRawZeroPoseToStandingAbsoluteTrackingPose())
@@ -216,6 +237,7 @@ class VRLink:
         self.overlays[name] = {"h": h, "image": str(image_path), "shown": False}
         return h
 
+    @_timed
     def set_image(self, name, image_path):
         """Show image_path on overlay `name`. False if SteamVR turned it down this time; calling again retries."""
         o = self.overlays[name]
@@ -229,6 +251,7 @@ class VRLink:
         o["image"] = str(image_path)
         return True
 
+    @_timed
     def place(self, name, T_standing, alpha):
         """Show overlay `name` at a 4x4 pose in current standing space, or hide it when alpha is 0."""
         o = self.overlays[name]
@@ -246,6 +269,7 @@ class VRLink:
         except openvr.error_code.OverlayError as e:  # "shown" only changes once SteamVR took it: retried next time
             self._refused("place " + name, e)
 
+    @_timed
     def place_on_head(self, name, T_head, alpha):
         """Show overlay `name` at a 4x4 pose relative to the headset (it moves with your head), or hide it."""
         o = self.overlays[name]

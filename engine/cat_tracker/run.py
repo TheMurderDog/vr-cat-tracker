@@ -39,6 +39,7 @@ from cat_tracker.light import LightWatch
 from cat_tracker.notice import render as render_notice
 from cat_tracker.locate import CatTrack, locate, room_bounds, weak_matches
 from cat_tracker.osc import OscCat, OscStream
+from cat_tracker.slowlog import SlowLog
 from cat_tracker.stick_anchor import StickAnchor
 from cat_tracker.vrlink import billboard, edge_pose, flat, head_direction, head_notice_pose
 from core.config import get, resolve_path
@@ -281,6 +282,7 @@ def main():
                 cv2.rectangle(g, (0, 0), (g.shape[1] - 1, g.shape[0] - 1), (80, 200, 80), 12)
         return g
 
+    slow_log = SlowLog(log)  # steps that hold the loop up get a log line (review step 10b)
     walk = [None]  # the anchor walk while one runs (anchor.Walk): the cat tracking keeps going meanwhile
 
     def start_walk(wait_s=None):
@@ -469,7 +471,9 @@ def main():
             heartbeat.beat()
             if walk[0] is not None:  # an anchor walk: one step per update, the cat tracking below carries on
                 try:
+                    step_at = time.perf_counter()
                     done = walk[0].step([c.latest(rotated=False) for c in cams], rig, vr)
+                    slow_log.took("anchor walk step", time.perf_counter() - step_at)
                 except Exception as e:  # noqa: BLE001  (the pose model didn't load, say: end the walk, keep tracking)
                     log.exception("Anchor walk failed")
                     walk[0].stop()
@@ -581,11 +585,19 @@ def main():
                     motion.update(None, t_look)
                 heading.update(pos if state == "seen" else None, t_look, gone=state == "hidden")
                 if check is not None and walk[0] is None:  # (a walk measures the same thing, and better)
-                    if check.on and check.models is None and raw_to_cam is not None and now >= check.next_at:
-                        heartbeat.busy(30)  # this step loads the pose model first (a few seconds, once)
-                    T = check.step(items, rig, vr, raw_to_cam, now)
-                    if T is not None:  # it quietly corrected the anchor (and saved it)
-                        raw_to_cam, cam_to_raw = T, np.linalg.inv(T)
+                    # held back while the graphics card can't keep up: its pose work then held the loop up
+                    # (review step 10b; the full fix moves that work off the main loop)
+                    overdue = det_ms > 1000 * health.det_wait_s
+                    busy = ("the graphics card is busy (detection slow for a while)" if health.card_busy() else
+                            "a detection took %.1f s" % (det_ms / 1000) if overdue else None)
+                    if busy and raw_to_cam is not None and check.due(now):
+                        check.hold(now, busy)
+                    else:
+                        if check.on and check.models is None and raw_to_cam is not None and now >= check.next_at:
+                            heartbeat.busy(30)  # this step loads the pose model first (a few seconds, once)
+                        T = check.step(items, rig, vr, raw_to_cam, now)
+                        if T is not None:  # it quietly corrected the anchor (and saved it)
+                            raw_to_cam, cam_to_raw = T, np.linalg.inv(T)
                 tripwire.set([it[0] if it[2] != -1 else None for it in items],
                              picked if state in ("seen", "lost") else [None] * len(items))
                 det_period = rate.update(now, state, pos, motion.speed, last_dist, close, X is not None,

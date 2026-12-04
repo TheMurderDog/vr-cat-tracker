@@ -89,6 +89,7 @@ saved anchor is always used now.
 | `cat_tracker.vrlink` | SteamVR side: headset pose, raw-to-standing transform, overlays, haptics through SteamVR Input |
 | `cat_tracker.alert` | when to warn (distance, closing speed, napping), and the cat's motion state and heading |
 | `cat_tracker.health` | notices stale cameras and failing detection; writes the heartbeat |
+| `cat_tracker.slowlog` | `SlowLog`: a log line for a step that held the tracker up over 0.5 s (anchor check sightings, anchor walk steps, SteamVR calls) |
 | `cat_tracker.watchdog` | entry (started by `run`): the "CAT TRACKER STOPPED" notice if the tracker dies or freezes |
 | `cat_tracker.notice` | draws text notices as PNG files for overlays |
 | `cat_tracker.osc` | the VRChat OSC sender (OSC 1.0 over UDP, written here, no extra package) |

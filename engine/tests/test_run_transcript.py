@@ -494,6 +494,9 @@ SCENARIOS = {
     # Capturing, and from 6 s the captures folder can't be written: capturing stops, the tracker keeps going.
     "capture_save_fails": dict(args=["--no-vr", "--capture"], seconds=10.0, anchor=False,
                                world=dict(save_fails_from=6.0), keys={}),
+    # The anchor check is due at 31 s, right when a look that took 2.5 s comes back: it's held back, and runs on the
+    # next quick look.
+    "vr_anchor_check_held": dict(args=[], seconds=36.0, anchor=True, world=dict(slow=[(29.0, 29.1, 2.5)]), keys={}),
     # Started by SteamVR with no window.
     "vr_headless": dict(args=["--headless"], seconds=10.0, anchor=True, world={}, keys={}),
     # Started by SteamVR with no window and no saved anchor: it stops at once.
@@ -601,6 +604,18 @@ def run_scenario(name, spec, prepare=None):
     ]
     from cat_tracker import vrlink
     patches.append((vrlink, "VRLink", FakeVR))
+    from cat_tracker import anchor as anc
+    real_hold, real_load = anc.AnchorCheck.hold, anc.AnchorCheck._load
+
+    def hold(self, now, why):  # the anchor check held back while the graphics card can't keep up
+        rec.add(f"anchor check held back: {why}", key="anchor hold")
+        return real_hold(self, now, why)
+
+    def load(self, n):  # the anchor check starting its pose work (its model doesn't load in a pretend run)
+        rec.add("anchor check: loading its pose model")
+        rec.last.pop("anchor hold", None)
+        return real_load(self, n)
+    patches += [(anc.AnchorCheck, "hold", hold), (anc.AnchorCheck, "_load", load)]
     if world.save_fails_from is not None:
         real_write_text = Path.write_text
 

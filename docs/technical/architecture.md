@@ -70,7 +70,9 @@ Each loop of `cat_tracker.run`:
    quietly. Any check over `watch_m` starts a pool of sightings; once `refit_samples` of them cover
    `anchor.min_spread_m`, the pool decides: the anchor stays if it fits, or is refit quietly from the pool. It
    asks for a re-anchor (a notice in VR, and the window banner) only when it is off by more than `fix_max_m` in
-   two checks in a row, or when neither the anchor nor a refit fits a pool that covers the room. One check alone
+   two checks in a row, or when neither the anchor nor a refit fits a pool that covers the room. Its pose work runs
+   on the main loop, so while the graphics card can't keep up (the busy hint's condition, or a detection that took
+   longer than `health.detector_wait_s`) a due check waits, and a running one starts over once the card keeps up. One check alone
    reads a few cm off with nothing moved (posture), so shifts that don't hold are not a reason. At startup it compares
    SteamVR's base station map id (`Prop_CurrentUniverseId`, saved as `universe_id` in the anchor file) and asks
    at once if it changed, unless the first check shows the anchor still fits.

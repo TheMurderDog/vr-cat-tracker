@@ -100,6 +100,10 @@ class Health:
         else:
             self.calm_since = None
 
+    def card_busy(self):
+        """True while detection has been slow for a while (the hint's condition, whether or not it's shown)."""
+        return self.busy_since is not None
+
     def hint(self, now):
         """(key, title, lines) for the mild "graphics card busy" hint, or None."""
         if not self.gpu_hint or self.busy_since is None:
