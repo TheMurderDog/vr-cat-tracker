@@ -292,6 +292,16 @@ def flat(pos):
     return T
 
 
+def head_notice_pose(right_m, down_m, ahead_m, tilt_rad=0.0):
+    """Head-relative pose for a notice low in your view: right_m to the right, down_m below and ahead_m in front
+    of the eyes, its top tipped away from you by tilt_rad so it faces the eyes when they look down at it."""
+    T = np.eye(4)
+    T[:3, 3] = [right_m, -down_m, -ahead_m]
+    if tilt_rad:
+        T[:3, :3] = [[1, 0, 0], [0, np.cos(tilt_rad), np.sin(tilt_rad)], [0, -np.sin(tilt_rad), np.cos(tilt_rad)]]
+    return T
+
+
 def edge_pose(d_head, angle_deg, distance_m):
     """Head-relative pose for an arrow at the edge of view, pointing toward d_head (its direction in the
     headset's frame: +x right, +y up, -z ahead). The arrow image points right (+x) before turning."""

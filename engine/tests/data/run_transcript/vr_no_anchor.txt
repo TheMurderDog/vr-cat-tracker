@@ -1,0 +1,91 @@
+       0 ms  vr: connected
+    1000 ms  voice: Clear the floor first. Then put on your headset and walk slowly, only where it's clear.
+    1000 ms  add_overlay icon cat.png width [280]
+    1000 ms  add_overlay ring ring.png width [550]
+    1000 ms  add_overlay edge edge_arrow.png width [70]
+    1000 ms  add_overlay warn anchor_warning.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
+    1000 ms  add_overlay health notice_health.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
+    1000 ms  add_overlay hint notice_hint.png width [400]
+    1000 ms  notice drawn: Cat tracker: no anchor yet / The cat's marker can't be shown in VR until an anchor walk works. / Clear the floor first, then press Re-anchor in the app / and walk slowly around the room with the headset on.
+    1000 ms  add_overlay anchor notice_no_anchor.png width [500]
+    1000 ms  setup_haptics actions.json
+    1000 ms  started process: python -m cat_tracker.watchdog --pid PID --hang-s 3.0
+    1000 ms  voice: That anchor walk didn't work. it ran into an error (RuntimeError).
+    1020 ms  place_on_head health hidden alpha% 0
+    1020 ms  place_on_head hint hidden alpha% 0
+    1020 ms  place_on_head anchor at [0 -350 -1200] rot [1000 0 0 0 955 296 0 -296 955] alpha% 85
+    1020 ms  banner: no cat  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    1020 ms  window picture 960x720
+    3153 ms  banner: cat at x -1.49  z -1.19  height 0.15 m  |  0.00 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    3287 ms  banner: cat at x -1.45  z -1.16  height 0.15 m  |  0.34 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    3420 ms  banner: cat at x -1.41  z -1.12  height 0.15 m  |  0.38 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    3553 ms  banner: cat at x -1.37  z -1.08  height 0.15 m  |  0.40 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    3653 ms  banner: cat at x -1.33  z -1.05  height 0.15 m  |  0.41 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    3787 ms  banner: cat at x -1.29  z -1.01  height 0.15 m  |  0.42 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    3920 ms  banner: cat at x -1.24  z -0.97  height 0.15 m  |  0.42 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    4053 ms  banner: cat at x -1.20  z -0.93  height 0.15 m  |  0.43 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    4153 ms  banner: cat at x -1.17  z -0.90  height 0.15 m  |  0.43 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    4287 ms  banner: cat at x -1.12  z -0.86  height 0.15 m  |  0.43 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    4420 ms  banner: cat at x -1.08  z -0.82  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    4553 ms  banner: cat at x -1.03  z -0.78  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    4653 ms  banner: cat at x -1.00  z -0.75  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    4787 ms  banner: cat at x -0.95  z -0.71  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    4920 ms  banner: cat at x -0.91  z -0.67  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    5053 ms  banner: cat at x -0.87  z -0.63  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    5153 ms  banner: cat at x -0.83  z -0.60  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    5287 ms  banner: cat at x -0.79  z -0.56  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    5420 ms  banner: cat at x -0.74  z -0.52  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    5553 ms  banner: cat at x -0.70  z -0.48  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    5653 ms  banner: cat at x -0.67  z -0.45  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    5787 ms  banner: cat at x -0.62  z -0.41  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    5920 ms  banner: cat at x -0.58  z -0.37  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    6053 ms  banner: cat at x -0.53  z -0.33  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    6053 ms  key a
+    6053 ms  place_on_head warn hidden alpha% 0
+    6053 ms  voice: Clear the floor first. Then put on your headset and walk slowly, only where it's clear.
+    6067 ms  voice: That anchor walk didn't work. it ran into an error (RuntimeError).
+    6153 ms  banner: cat at x -0.50  z -0.30  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    6287 ms  banner: cat at x -0.45  z -0.26  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    6420 ms  banner: cat at x -0.41  z -0.22  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    6553 ms  banner: cat at x -0.37  z -0.18  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    6653 ms  banner: cat at x -0.33  z -0.15  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    6787 ms  banner: cat at x -0.29  z -0.11  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    6920 ms  banner: cat at x -0.24  z -0.07  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    7053 ms  banner: cat at x -0.20  z -0.03  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    7153 ms  banner: cat at x -0.17  z 0.00  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    7287 ms  banner: cat at x -0.12  z 0.04  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    7420 ms  banner: cat at x -0.08  z 0.08  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    7553 ms  banner: cat at x -0.03  z 0.12  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    7653 ms  banner: cat at x 0.00  z 0.15  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    7787 ms  banner: cat at x 0.05  z 0.19  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    7920 ms  banner: cat at x 0.09  z 0.23  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    8053 ms  banner: cat at x 0.13  z 0.27  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    8153 ms  banner: cat at x 0.17  z 0.30  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    8287 ms  banner: cat at x 0.21  z 0.34  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    8420 ms  banner: cat at x 0.26  z 0.38  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    8553 ms  banner: cat at x 0.30  z 0.42  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    8653 ms  banner: cat at x 0.33  z 0.45  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    8787 ms  banner: cat at x 0.38  z 0.49  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    8920 ms  banner: cat at x 0.42  z 0.53  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    9053 ms  banner: cat at x 0.47  z 0.57  height 0.15 m  |  0.45 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    9153 ms  banner: cat at x 0.48  z 0.58  height 0.15 m  |  0.43 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    9287 ms  banner: cat at x 0.49  z 0.59  height 0.15 m  |  0.39 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    9420 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.34 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    9553 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.29 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    9653 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.24 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    9787 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.20 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+    9920 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.14 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+   10053 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.09 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+   10153 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.04 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+   10287 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.02 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+   10420 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.01 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+   10553 ms  banner: cat at x 0.50  z 0.60  height 0.15 m  |  0.00 m/s  |  NO ANCHOR: press a / Last anchor walk didn't work: it ran into an error (RuntimeError); see the log
+   11053 ms  vr: stopped
+   11053 ms  main returned 0
+   11053 ms  window pictures shown: 72
+file tracker/heartbeat.json x1
+file tracker/notice_health.png x1
+file tracker/notice_hint.png x1
+file tracker/notice_no_anchor.png x1
