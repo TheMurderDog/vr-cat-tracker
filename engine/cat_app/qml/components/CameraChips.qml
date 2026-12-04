@@ -11,11 +11,11 @@ Flow {
             height: 34 * f.size; width: label.implicitWidth + 40 * f.size; radius: height / 2
             color: Theme.panel2; border.color: modelData.ok ? Theme.ok : Theme.alert; border.width: 2
             Accessible.role: Accessible.StaticText
-            Accessible.name: modelData.name + (modelData.ok ? " working" : " not sending pictures")
+            Accessible.name: modelData.name + (modelData.ok ? " working" : modelData.unplugged ? " unplugged" : " not sending pictures")
             Rectangle { x: 12 * f.size; anchors.verticalCenter: parent.verticalCenter; width: 10 * f.size; height: width; radius: width / 2
                         color: modelData.ok ? Theme.ok : Theme.alert }
             Text { id: label; x: 28 * f.size; anchors.verticalCenter: parent.verticalCenter
-                   text: modelData.name + (modelData.ok ? "" : " (stopped)")
+                   text: modelData.name + (modelData.ok ? "" : modelData.unplugged ? " (unplugged)" : " (stopped)")
                    color: Theme.text; font.pixelSize: 14.5 * f.size }
         }
     }

@@ -172,10 +172,12 @@ class World:
     """What a scenario changes: when a camera stops sending, is unplugged, how long each look takes."""
 
     def __init__(self, cams_cal, clock, stale=None, unplugged=None, slow=None, fail=None, hang_from=None,
-                 first_slow=None, headset_off=False, save_fails_from=None):
+                 first_slow=None, headset_off=False, save_fails_from=None, freeze=None):
         self.cal, self.clock = cams_cal, clock
         self.headset_off = headset_off    # the headset isn't on anyone's head (an anchor walk waits for it)
         self.save_fails_from = save_fails_from  # from then on, a label file in my_data/captures can't be written
+        self.freeze = freeze              # (from, seconds): the tracker's loop is held up that long (a SteamVR call
+        #                                   that doesn't return while the graphics card is stuck), in VR runs
         self.stale = stale or {}          # camera -> (from, to) s: no new pictures
         self.unplugged = unplugged or {}  # camera -> (from, to) s: the camera reader says "unplugged"
         self.slow = slow or []            # [(from, to, seconds a look takes)]
@@ -381,8 +383,12 @@ class FakeVR:
     def setup_haptics(self, path, log):
         self.rec.add(f"setup_haptics {Path(str(path)).name}")
 
-    def update_input(self):
-        pass
+    def update_input(self):  # once each time round the loop, in VR runs
+        w = WORLD[0]
+        if w is not None and w.freeze and w.t() >= w.freeze[0]:
+            seconds, w.freeze = w.freeze[1], None
+            for _ in range(int(seconds)):
+                w.clock.sleep(1.0)
 
     def raw_to_standing(self):
         return RAW_TO_STANDING.copy()

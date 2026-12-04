@@ -40,6 +40,13 @@ SCENARIOS = {
                             27.0: "anchor", 38.0: "stop"},
                    settings_at={13.0: {"alert": {"radius_m": 1.4, "underfoot_m": 0.6}, "buzz_style": "rising"}},
                    style_at={9.0: {"cat": {"colour": "#3080ff", "size": 1.2}, "arrow": {"opacity": 0.5}}}),
+    # The tracker's loop held up for 5 s at 6 s (a SteamVR call that doesn't return): the status keeps coming from
+    # its own thread, with loop_s counting up, so the app can say the tracker isn't responding.
+    "app_loop_freezes": dict(args=[], seconds=14.0, anchor=True, world=dict(freeze=(6.0, 5)), keys={},
+                             buttons={}, settings_at={}, style_at={}),
+    # From 10 s a look doesn't come back (the graphics card stuck): the status carries the detection's wait.
+    "app_detection_hangs": dict(args=[], seconds=16.0, anchor=True, world=dict(hang_from=10.0), keys={},
+                                buttons={}, settings_at={}, style_at={}),
     # Desktop only (no SteamVR): what the app shows without the headset, then stop.
     "app_no_vr": dict(args=["--no-vr"], seconds=None, anchor=False, world={}, keys={},
                       buttons={10.0: "stop"}, settings_at={}, style_at={}),

@@ -1,0 +1,282 @@
+       0 ms  vr: connected
+    1000 ms  status: {"alert": null, "anchor": {"have": false, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": [], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~0", "dist": null, "from": null, "kind": "normal", "level": null, "pos": null, "speed": "~0", "state": "hidden"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": null, "hint": null, "loop_s": null, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": null, "running": false, "style_version": 0, "vr": true}
+    1000 ms  add_overlay icon cat.png width [280]
+    1000 ms  overlay width icon [280]
+    1000 ms  add_overlay ring ring.png width [550]
+    1000 ms  overlay width ring [550]
+    1000 ms  add_overlay edge edge_arrow.png width [70]
+    1000 ms  overlay width edge [70]
+    1000 ms  add_overlay warn anchor_warning.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
+    1000 ms  add_overlay health notice_health.png width [500]
+    1000 ms  notice drawn: Cat tracker / 
+    1000 ms  add_overlay hint notice_hint.png width [400]
+    1000 ms  notice drawn: Cat tracker: no anchor yet / The cat's marker can't be shown in VR until an anchor walk works. / Clear the floor first, then press Re-anchor in the app / and walk slowly around the room with the headset on.
+    1000 ms  add_overlay anchor notice_no_anchor.png width [500]
+    1000 ms  setup_haptics actions.json
+    1000 ms  started process: python -m cat_tracker.watchdog --pid PID --hang-s 3.0
+    1020 ms  place_on_head health hidden alpha% 0
+    1020 ms  place_on_head hint hidden alpha% 0
+    1020 ms  place_on_head anchor hidden alpha% 0
+    1020 ms  overlay picture icon cat.png
+    1020 ms  overlay picture ring ring.png
+    1020 ms  overlay picture edge edge_arrow.png
+    1020 ms  place icon hidden alpha% 0
+    1020 ms  place ring hidden alpha% 0
+    1020 ms  place_on_head edge hidden alpha% 0
+    1020 ms  place_on_head warn hidden alpha% 0
+    2033 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~0", "dist": null, "from": null, "kind": "normal", "level": null, "pos": null, "speed": "~0", "state": "hidden", "wobble_cm": null}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 0, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+    3153 ms  place icon at [-1090 504 -1912] rot [946 0 326 0 1000 0 -326 0 946] alpha% 100
+    3153 ms  place ring at [-1090 60 -1912] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3287 ms  place icon at [-1085 504 -1899] rot [946 0 326 0 1000 0 -326 0 946] alpha% 100
+    3287 ms  place ring at [-1085 60 -1899] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3300 ms  place icon at [-1085 504 -1896] rot [946 0 326 0 1000 0 -326 0 946] alpha% 100
+    3300 ms  place ring at [-1085 60 -1896] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3333 ms  place icon at [-1083 504 -1891] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3333 ms  place ring at [-1083 60 -1891] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3367 ms  place icon at [-1081 504 -1886] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3367 ms  place ring at [-1081 60 -1886] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3420 ms  place icon at [-1075 504 -1865] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3420 ms  place ring at [-1075 60 -1865] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3433 ms  place icon at [-1073 504 -1861] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3433 ms  place ring at [-1073 60 -1861] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3467 ms  place icon at [-1070 504 -1852] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3467 ms  place ring at [-1070 60 -1852] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3500 ms  place icon at [-1068 504 -1845] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3500 ms  place ring at [-1068 60 -1845] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3553 ms  place icon at [-1060 504 -1820] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3553 ms  place ring at [-1060 60 -1820] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3567 ms  place icon at [-1058 504 -1815] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3567 ms  place ring at [-1058 60 -1815] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3600 ms  place icon at [-1055 504 -1804] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3600 ms  place ring at [-1055 60 -1804] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3653 ms  place icon at [-1046 504 -1778] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3653 ms  place ring at [-1046 60 -1778] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3667 ms  place icon at [-1044 504 -1773] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3667 ms  place ring at [-1044 60 -1773] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3700 ms  set_image icon cat_move.png
+    3700 ms  place icon at [-1041 504 -1761] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3700 ms  place ring at [-1041 60 -1761] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3733 ms  place icon at [-1038 504 -1752] rot [945 0 326 0 1000 0 -326 0 945] alpha% 100
+    3733 ms  place ring at [-1038 60 -1752] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3787 ms  place icon at [-1029 504 -1725] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    3787 ms  place ring at [-1029 60 -1725] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3800 ms  place icon at [-1027 504 -1719] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    3800 ms  place ring at [-1027 60 -1719] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3833 ms  place icon at [-1023 504 -1707] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    3833 ms  place ring at [-1023 60 -1707] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3867 ms  place icon at [-1020 504 -1697] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    3867 ms  place ring at [-1020 60 -1697] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3920 ms  place icon at [-1011 504 -1669] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    3920 ms  place ring at [-1011 60 -1669] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3933 ms  place icon at [-1009 504 -1663] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    3933 ms  place ring at [-1009 60 -1663] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    3967 ms  place icon at [-1005 504 -1651] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    3967 ms  place ring at [-1005 60 -1651] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4000 ms  place icon at [-1002 504 -1641] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    4000 ms  place ring at [-1002 60 -1641] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4033 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~2745", "from": "head", "kind": "move", "level": null, "pos": ["~-1244", "~154", "~-970"], "speed": "~425", "state": "seen", "wobble_cm": "~100"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 0, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+    4053 ms  place icon at [-992 504 -1612] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    4053 ms  place ring at [-992 60 -1612] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4067 ms  place icon at [-990 504 -1607] rot [945 0 327 0 1000 0 -327 0 945] alpha% 100
+    4067 ms  place ring at [-990 60 -1607] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4100 ms  place icon at [-986 504 -1594] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4100 ms  place ring at [-986 60 -1594] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4153 ms  place icon at [-977 504 -1567] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4153 ms  place ring at [-977 60 -1567] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4167 ms  place icon at [-976 504 -1561] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4167 ms  place ring at [-976 60 -1561] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4200 ms  place icon at [-972 504 -1549] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4200 ms  place ring at [-972 60 -1549] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4233 ms  place icon at [-969 504 -1540] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4233 ms  place ring at [-969 60 -1540] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4287 ms  place icon at [-959 504 -1511] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4287 ms  place ring at [-959 60 -1511] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4300 ms  place icon at [-958 504 -1506] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4300 ms  place ring at [-958 60 -1506] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4333 ms  place icon at [-954 504 -1494] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4333 ms  place ring at [-954 60 -1494] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4367 ms  place icon at [-951 504 -1484] rot [945 0 328 0 1000 0 -328 0 945] alpha% 100
+    4367 ms  place ring at [-951 60 -1484] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4420 ms  place icon at [-941 504 -1455] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4420 ms  place ring at [-941 60 -1455] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4433 ms  place icon at [-939 504 -1450] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4433 ms  place ring at [-939 60 -1450] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4467 ms  place icon at [-935 504 -1437] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4467 ms  place ring at [-935 60 -1437] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4500 ms  place icon at [-932 504 -1427] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4500 ms  place ring at [-932 60 -1427] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4553 ms  place icon at [-923 504 -1399] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4553 ms  place ring at [-923 60 -1399] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4567 ms  place icon at [-921 504 -1393] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4567 ms  place ring at [-921 60 -1393] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4600 ms  place icon at [-917 504 -1381] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4600 ms  place ring at [-917 60 -1381] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4653 ms  place icon at [-908 504 -1353] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4653 ms  place ring at [-908 60 -1353] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4667 ms  place icon at [-906 504 -1348] rot [944 0 329 0 1000 0 -329 0 944] alpha% 100
+    4667 ms  place ring at [-906 60 -1348] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4700 ms  place icon at [-902 504 -1336] rot [944 0 330 0 1000 0 -330 0 944] alpha% 100
+    4700 ms  place ring at [-902 60 -1336] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4733 ms  place icon at [-899 504 -1326] rot [944 0 330 0 1000 0 -330 0 944] alpha% 100
+    4733 ms  place ring at [-899 60 -1326] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4787 ms  place icon at [-890 504 -1298] rot [944 0 330 0 1000 0 -330 0 944] alpha% 100
+    4787 ms  place ring at [-890 60 -1298] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4800 ms  place icon at [-888 504 -1292] rot [944 0 330 0 1000 0 -330 0 944] alpha% 100
+    4800 ms  place ring at [-888 60 -1292] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4833 ms  place icon at [-884 504 -1280] rot [944 0 330 0 1000 0 -330 0 944] alpha% 100
+    4833 ms  place ring at [-884 60 -1280] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4867 ms  place icon at [-881 504 -1270] rot [944 0 330 0 1000 0 -330 0 944] alpha% 100
+    4867 ms  place ring at [-881 60 -1270] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4920 ms  place icon at [-872 504 -1242] rot [944 0 330 0 1000 0 -330 0 944] alpha% 100
+    4920 ms  place ring at [-872 60 -1242] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4933 ms  place icon at [-870 504 -1236] rot [944 0 330 0 1000 0 -330 0 944] alpha% 100
+    4933 ms  place ring at [-870 60 -1236] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    4967 ms  place icon at [-866 504 -1224] rot [944 0 331 0 1000 0 -331 0 944] alpha% 100
+    4967 ms  place ring at [-866 60 -1224] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5000 ms  place icon at [-863 504 -1214] rot [944 0 331 0 1000 0 -331 0 944] alpha% 100
+    5000 ms  place ring at [-863 60 -1214] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5033 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~2296", "from": "head", "kind": "move", "level": null, "pos": ["~-910", "~154", "~-669"], "speed": "~449", "state": "seen", "wobble_cm": "~200"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 0, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+    5053 ms  place icon at [-853 504 -1185] rot [944 0 331 0 1000 0 -331 0 944] alpha% 100
+    5053 ms  place ring at [-853 60 -1185] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5067 ms  place icon at [-852 504 -1180] rot [944 0 331 0 1000 0 -331 0 944] alpha% 100
+    5067 ms  place ring at [-852 60 -1180] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5100 ms  place icon at [-848 504 -1167] rot [944 0 331 0 1000 0 -331 0 944] alpha% 100
+    5100 ms  place ring at [-848 60 -1167] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5153 ms  place icon at [-839 504 -1140] rot [943 0 331 0 1000 0 -331 0 943] alpha% 100
+    5153 ms  place ring at [-839 60 -1140] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5167 ms  place icon at [-837 504 -1134] rot [943 0 332 0 1000 0 -332 0 943] alpha% 100
+    5167 ms  place ring at [-837 60 -1134] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5200 ms  place icon at [-833 504 -1122] rot [943 0 332 0 1000 0 -332 0 943] alpha% 100
+    5200 ms  place ring at [-833 60 -1122] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5233 ms  place icon at [-830 504 -1113] rot [943 0 332 0 1000 0 -332 0 943] alpha% 100
+    5233 ms  place ring at [-830 60 -1113] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5287 ms  place icon at [-821 504 -1085] rot [943 0 332 0 1000 0 -332 0 943] alpha% 100
+    5287 ms  place ring at [-821 60 -1085] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5300 ms  place icon at [-819 504 -1079] rot [943 0 332 0 1000 0 -332 0 943] alpha% 100
+    5300 ms  place ring at [-819 60 -1079] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5333 ms  place icon at [-815 504 -1067] rot [943 0 332 0 1000 0 -332 0 943] alpha% 100
+    5333 ms  place ring at [-815 60 -1067] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5367 ms  place icon at [-812 504 -1057] rot [943 0 332 0 1000 0 -332 0 943] alpha% 100
+    5367 ms  place ring at [-812 60 -1057] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5420 ms  place icon at [-803 504 -1029] rot [943 0 333 0 1000 0 -333 0 943] alpha% 100
+    5420 ms  place ring at [-803 60 -1029] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5433 ms  place icon at [-801 504 -1023] rot [943 0 333 0 1000 0 -333 0 943] alpha% 100
+    5433 ms  place ring at [-801 60 -1023] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5467 ms  place icon at [-797 504 -1011] rot [943 0 333 0 1000 0 -333 0 943] alpha% 100
+    5467 ms  place ring at [-797 60 -1011] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5500 ms  place icon at [-793 504 -1001] rot [943 0 333 0 1000 0 -333 0 943] alpha% 100
+    5500 ms  place ring at [-793 60 -1001] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5553 ms  place icon at [-784 504 -972] rot [943 0 333 0 1000 0 -333 0 943] alpha% 100
+    5553 ms  place ring at [-784 60 -972] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5567 ms  place icon at [-782 504 -966] rot [943 0 333 0 1000 0 -333 0 943] alpha% 100
+    5567 ms  place ring at [-782 60 -966] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5600 ms  place icon at [-778 504 -954] rot [943 0 334 0 1000 0 -334 0 943] alpha% 100
+    5600 ms  place ring at [-778 60 -954] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5653 ms  place icon at [-769 504 -927] rot [943 0 334 0 1000 0 -334 0 943] alpha% 100
+    5653 ms  place ring at [-769 60 -927] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5667 ms  place icon at [-768 504 -921] rot [943 0 334 0 1000 0 -334 0 943] alpha% 100
+    5667 ms  place ring at [-768 60 -921] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5700 ms  place icon at [-764 504 -909] rot [943 0 334 0 1000 0 -334 0 943] alpha% 100
+    5700 ms  place ring at [-764 60 -909] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5733 ms  place icon at [-761 504 -900] rot [942 0 334 0 1000 0 -334 0 942] alpha% 100
+    5733 ms  place ring at [-761 60 -900] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5787 ms  place icon at [-751 504 -871] rot [942 0 335 0 1000 0 -335 0 942] alpha% 100
+    5787 ms  place ring at [-751 60 -871] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5800 ms  place icon at [-750 504 -866] rot [942 0 335 0 1000 0 -335 0 942] alpha% 100
+    5800 ms  place ring at [-750 60 -866] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5833 ms  place icon at [-746 504 -854] rot [942 0 335 0 1000 0 -335 0 942] alpha% 100
+    5833 ms  place ring at [-746 60 -854] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5867 ms  place icon at [-742 504 -844] rot [942 0 335 0 1000 0 -335 0 942] alpha% 100
+    5867 ms  place ring at [-742 60 -844] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5920 ms  place icon at [-733 504 -815] rot [942 0 335 0 1000 0 -335 0 942] alpha% 100
+    5920 ms  place ring at [-733 60 -815] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5933 ms  place icon at [-731 504 -810] rot [942 0 336 0 1000 0 -336 0 942] alpha% 100
+    5933 ms  place ring at [-731 60 -810] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    5967 ms  place icon at [-727 504 -797] rot [942 0 336 0 1000 0 -336 0 942] alpha% 100
+    5967 ms  place ring at [-727 60 -797] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    6000 ms  place icon at [-724 504 -788] rot [942 0 336 0 1000 0 -336 0 942] alpha% 100
+    6000 ms  place ring at [-724 60 -788] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+    6033 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~1848", "from": "head", "kind": "move", "level": null, "pos": ["~-577", "~154", "~-369"], "speed": "~448", "state": "seen", "wobble_cm": "~200"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 0, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+    7053 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~1848", "from": "head", "kind": "move", "level": null, "pos": ["~-532", "~154", "~-329"], "speed": "~448", "state": "seen", "wobble_cm": "~200"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 1, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+    8053 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~1848", "from": "head", "kind": "move", "level": null, "pos": ["~-532", "~154", "~-329"], "speed": "~448", "state": "seen", "wobble_cm": "~200"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 2, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+    9053 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~1848", "from": "head", "kind": "move", "level": null, "pos": ["~-532", "~154", "~-329"], "speed": "~448", "state": "seen", "wobble_cm": "~200"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 3, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+   10053 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~1848", "from": "head", "kind": "move", "level": null, "pos": ["~-532", "~154", "~-329"], "speed": "~448", "state": "seen", "wobble_cm": "~200"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 4, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+   11053 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": null, "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~1848", "from": "head", "kind": "move", "level": null, "pos": ["~-532", "~154", "~-329"], "speed": "~448", "state": "seen", "wobble_cm": "~200"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 5, "markers": {"anchor": false, "edge": false, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+   11053 ms  buzz_pattern LRLR total ms 1000 pulse ms 150 strength% 60
+   11053 ms  set_image icon cat_close.png
+   11053 ms  place icon at [-693 504 -692] rot [941 0 337 0 1000 0 -337 0 941] alpha% 100
+   11053 ms  place ring at [-693 60 -692] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11053 ms  place_on_head edge at [-200 -491 -848] rot [-320 926 200 -785 -377 491 530 0 848] alpha% 90
+   11073 ms  set_image icon cat.png
+   11073 ms  place icon at [-693 504 -692] rot [941 0 337 0 1000 0 -337 0 941] alpha% 30
+   11073 ms  place ring at [-693 60 -692] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 30
+   11073 ms  place_on_head edge hidden alpha% 0
+   11207 ms  set_image icon cat_close.png
+   11207 ms  place icon at [-274 504 597] rot [902 0 432 0 1000 0 -432 0 902] alpha% 100
+   11207 ms  place ring at [-274 60 597] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11207 ms  place_on_head edge at [-62 -526 -848] rot [-99 993 62 -842 -117 526 530 0 848] alpha% 90
+   11340 ms  place icon at [-272 504 602] rot [901 0 434 0 1000 0 -434 0 901] alpha% 100
+   11340 ms  place ring at [-272 60 602] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11340 ms  place_on_head edge at [-61 -526 -848] rot [-98 993 61 -842 -116 526 530 0 848] alpha% 90
+   11353 ms  place icon at [-272 504 603] rot [901 0 434 0 1000 0 -434 0 901] alpha% 100
+   11353 ms  place ring at [-272 60 603] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11387 ms  place icon at [-271 504 605] rot [901 0 435 0 1000 0 -435 0 901] alpha% 100
+   11387 ms  place ring at [-271 60 605] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11387 ms  place_on_head edge at [-61 -526 -848] rot [-98 993 61 -842 -115 526 530 0 848] alpha% 90
+   11420 ms  place icon at [-271 504 607] rot [900 0 435 0 1000 0 -435 0 900] alpha% 100
+   11420 ms  place ring at [-271 60 607] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11420 ms  place_on_head edge at [-61 -526 -848] rot [-97 993 61 -842 -115 526 530 0 848] alpha% 90
+   11473 ms  place icon at [-269 504 611] rot [900 0 437 0 1000 0 -437 0 900] alpha% 100
+   11473 ms  place ring at [-269 60 611] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11473 ms  place_on_head edge at [-60 -526 -848] rot [-97 993 60 -843 -114 526 530 0 848] alpha% 90
+   11487 ms  place icon at [-269 504 612] rot [900 0 437 0 1000 0 -437 0 900] alpha% 100
+   11487 ms  place ring at [-269 60 612] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11487 ms  place_on_head edge at [-60 -526 -848] rot [-96 994 60 -843 -114 526 530 0 848] alpha% 90
+   11520 ms  place icon at [-268 504 614] rot [899 0 438 0 1000 0 -438 0 899] alpha% 100
+   11520 ms  place ring at [-268 60 614] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11520 ms  place_on_head edge at [-60 -527 -848] rot [-96 994 60 -843 -113 527 530 0 848] alpha% 90
+   11553 ms  place icon at [-268 504 615] rot [899 0 438 0 1000 0 -438 0 899] alpha% 100
+   11553 ms  place ring at [-268 60 615] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11607 ms  place icon at [-267 504 618] rot [898 0 439 0 1000 0 -439 0 898] alpha% 100
+   11607 ms  place ring at [-267 60 618] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11607 ms  place_on_head edge at [-60 -527 -848] rot [-95 994 60 -843 -112 527 530 0 848] alpha% 90
+   11620 ms  place icon at [-267 504 619] rot [898 0 439 0 1000 0 -439 0 898] alpha% 100
+   11620 ms  place ring at [-267 60 619] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11620 ms  place_on_head edge at [-59 -527 -848] rot [-95 994 59 -843 -112 527 530 0 848] alpha% 90
+   11653 ms  place icon at [-266 504 620] rot [898 0 440 0 1000 0 -440 0 898] alpha% 100
+   11653 ms  place ring at [-266 60 620] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11707 ms  place icon at [-266 504 622] rot [898 0 440 0 1000 0 -440 0 898] alpha% 100
+   11707 ms  place ring at [-266 60 622] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11707 ms  place_on_head edge at [-59 -527 -848] rot [-95 994 59 -843 -111 527 530 0 848] alpha% 90
+   11720 ms  place icon at [-266 504 623] rot [898 0 441 0 1000 0 -441 0 898] alpha% 100
+   11720 ms  place ring at [-266 60 623] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11720 ms  place_on_head edge at [-59 -527 -848] rot [-94 994 59 -843 -111 527 530 0 848] alpha% 90
+   11753 ms  place icon at [-265 504 623] rot [898 0 441 0 1000 0 -441 0 898] alpha% 100
+   11753 ms  place ring at [-265 60 623] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11787 ms  place icon at [-265 504 624] rot [897 0 441 0 1000 0 -441 0 897] alpha% 100
+   11787 ms  place ring at [-265 60 624] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11840 ms  place icon at [-265 504 625] rot [897 0 442 0 1000 0 -442 0 897] alpha% 100
+   11840 ms  place ring at [-265 60 625] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11887 ms  place icon at [-264 504 626] rot [897 0 442 0 1000 0 -442 0 897] alpha% 100
+   11887 ms  place ring at [-264 60 626] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11973 ms  place icon at [-264 504 627] rot [897 0 442 0 1000 0 -442 0 897] alpha% 100
+   11973 ms  place ring at [-264 60 627] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   11973 ms  place_on_head edge at [-58 -527 -848] rot [-94 994 58 -843 -110 527 530 0 848] alpha% 90
+   12020 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": "~600", "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~363", "from": "head", "kind": "close", "level": "underfoot", "pos": ["~499", "~154", "~599"], "speed": "~235", "state": "seen", "wobble_cm": "~0"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 0, "markers": {"anchor": false, "edge": true, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+   12053 ms  place icon at [-264 504 628] rot [897 0 443 0 1000 0 -443 0 897] alpha% 100
+   12053 ms  place ring at [-264 60 628] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   12053 ms  place_on_head edge at [-58 -527 -848] rot [-93 994 58 -843 -110 527 530 0 848] alpha% 90
+   12207 ms  place icon at [-264 504 629] rot [897 0 443 0 1000 0 -443 0 897] alpha% 100
+   12207 ms  place ring at [-264 60 629] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   12420 ms  place icon at [-263 504 629] rot [896 0 443 0 1000 0 -443 0 896] alpha% 100
+   12420 ms  place ring at [-263 60 629] rot [1000 0 0 0 0 1000 0 -1000 0] alpha% 100
+   13020 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": "~600", "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~361", "from": "head", "kind": "close", "level": "underfoot", "pos": ["~500", "~154", "~600"], "speed": "~1", "state": "seen", "wobble_cm": "~0"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 0, "markers": {"anchor": false, "edge": true, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+   14020 ms  status: {"alert": {"config": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}, "now": {"buzz": true, "buzz_amplitude": "~600", "max_warn_m": "~4000", "radius_m": "~1800", "underfoot_m": "~1000"}}, "anchor": {"have": true, "off": false, "reason": ""}, "anchoring": false, "auto_capture": {"active": false, "count": 0}, "bridge": true, "buzz": {"last_amp": "~600", "muted": 0, "step": null}, "cameras": {"names": ["north", "east", "south", "west"], "stale": [], "unplugged": []}, "capture": {"n": 0, "on": false}, "cat": {"alpha": "~1000", "dist": "~361", "from": "head", "kind": "close", "level": "underfoot", "pos": ["~500", "~154", "~600"], "speed": "~0", "state": "seen", "wobble_cm": "~0"}, "detect_wait_s": 0, "error": null, "feet": {"assigned": [], "tracked": []}, "finished": false, "hang_s": "~3000", "head": {"fwd": ["~-500", "~-866"], "pos": ["~800", "~1600", "~800"]}, "hint": null, "loop_s": 0, "markers": {"anchor": false, "edge": true, "health": false, "warn": false}, "problem": null, "room": {"bounds": ["~-2650", "~2650", "~-2650", "~2650"], "cameras": [["~0", "~-2500"], ["~2500", "~0"], ["~0", "~2500"], ["~-2500", "~0"]]}, "running": true, "style_version": 0, "vr": true}
+   15020 ms  vr: stopped
+   15020 ms  main returned 0
+   15020 ms  window pictures shown: 0
+file tracker/heartbeat.json x1
+file tracker/notice_health.png x1
+file tracker/notice_hint.png x1
+file tracker/notice_no_anchor.png x1

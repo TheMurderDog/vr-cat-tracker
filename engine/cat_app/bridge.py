@@ -49,8 +49,14 @@ STATE = {
     "feet": {"assigned": [], "tracked": []},  # foot trackers (cat_tracker.feet): sides assigned, sides tracking now
     "head": None,
     "room": None,
-    "cameras": {"names": [], "stale": []},
+    "cameras": {"names": [], "stale": [], "unplugged": []},  # stale: not sending (unplugged ones included)
     "problem": None,
+    # the tracker's loop: whole seconds since it last went round (None before the first), and how long counts as
+    # frozen (health.hang_s, the watchdog's limit). This status is written by its own thread, so it keeps coming
+    # while the loop is stuck; the app goes by loop_s, not by the status arriving
+    "loop_s": None,
+    "hang_s": 3.0,
+    "detect_wait_s": 0,          # whole seconds the detection now running has taken so far (0 when none is)
     "hint": None,                # a milder hint: ("gpu_busy", title, lines) while the graphics card is busy
     "capture": {"on": False, "n": 0},
     "markers": {"edge": False, "warn": False, "health": False, "anchor": False},
@@ -63,6 +69,7 @@ FRAME = {"img": None, "seq": 0, "real": False, "wanted_until": 0.0}
 METER = perf.Meter()
 REFS = {"vr": None, "raw_to_cam": None, "saver": None, "check": None, "cfg": None, "prox": [], "al": None,
         "alert_config": None, "buzz_pattern": None}
+LOOP = {"at": None}  # time.monotonic() when the tracker's loop last asked for its notice (once each time round)
 EPISODE = {"on": False, "step": None, "off_since": None, "last_buzz": 0.0, "last_seen": None}
 STYLE = {"style": marker_style.clamp_style({}), "version": 0, "applied": -1, "mtime": None}
 SETTINGS = {"s": app_settings.clamp({}), "version": 0, "applied": -1, "mtime": None}
@@ -271,6 +278,10 @@ def install_hooks():
     def settings_load(*a, **k):
         cfg = load(*a, **k)
         REFS["cfg"] = cfg
+        try:
+            _set(("hang_s",), float(((cfg.get("cat") or {}).get("health") or {}).get("hang_s", 3.0)))
+        except (TypeError, ValueError, AttributeError):
+            pass
         return cfg
     settings.load = settings_load
 
@@ -473,13 +484,17 @@ def install_hooks():
 
     def message(self, now):
         m = h_msg(self, now)
-        _set(("problem",), [m[0], m[1], list(m[2])] if m else None)
+        LOOP["at"] = time.monotonic()  # the main loop asks once each time round, with or without SteamVR
+        with LOCK:
+            STATE["problem"] = [m[0], m[1], list(m[2])] if m else None
+            STATE["detect_wait_s"] = int(getattr(self, "det_waiting", 0.0))
         return m
 
     def cameras(self, items, now):
         s = h_cams(self, items, now)
         with LOCK:
-            STATE["cameras"] = {"names": list(self.names), "stale": [int(i) for i in s]}
+            STATE["cameras"] = {"names": list(self.names), "stale": [int(i) for i in s],
+                                "unplugged": [int(i) for i in getattr(self, "unplugged", [])]}
         return s
     h_hint = health.Health.hint
 
@@ -595,6 +610,7 @@ def refresh_live():
         need = getattr(c, "needs_reanchor", None) if c is not None else None
         STATE["anchor"]["off"] = bool(need if need is not None else (c is not None and c.off))
         STATE["anchor"]["reason"] = str(getattr(c, "reason", "") or "") if c is not None else ""
+        STATE["loop_s"] = None if LOOP["at"] is None else int(time.monotonic() - LOOP["at"])
 
 
 def test_buzz():
