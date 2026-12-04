@@ -113,6 +113,8 @@ class FrameSaver:
         floor_y = float(lc.get("floor_y_m", 0.0))
         any_cat = False
         for c, it in enumerate(items):
+            if it[2] == -1:  # unplugged: its stand-in picture isn't a picture of the room
+                continue
             frame = it[0]
             h, w = frame.shape[:2]
             rows = []
@@ -142,6 +144,8 @@ class FrameSaver:
         import json
         stems, sure = [], []
         for c, it in enumerate(items):
+            if it[2] == -1:  # unplugged
+                continue
             frame = it[0]
             stem = f"{self.names[c]}_{self.n:06d}"
             self._pool.submit(cv2.imwrite, str(self.dir / "images" / f"{stem}.jpg"), frame.copy(),

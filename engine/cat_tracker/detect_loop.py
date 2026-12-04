@@ -15,6 +15,8 @@ One detection at a time: a new one is only handed over once the last result has 
 import threading
 import time
 
+import numpy as np
+
 
 class DetectLoop:
     def __init__(self, det, name="detect"):
@@ -75,7 +77,12 @@ class DetectLoop:
             t = time.perf_counter()
             boxes = err = None
             try:
-                boxes = self.det([it[0] for it in items])
+                # an unplugged camera's stand-in picture (seq -1) isn't run through the model: no boxes there
+                use = [i for i, it in enumerate(items) if it[2] != -1]
+                found = self.det([items[i][0] for i in use]) if use else []
+                boxes = [np.zeros((0, 5)) for _ in items]
+                for i, b in zip(use, found):
+                    boxes[i] = b
             except Exception as e:  # noqa: BLE001 - handed back: the main loop logs it and keeps running
                 err = e
             ms = 1000 * (time.perf_counter() - t)
