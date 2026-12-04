@@ -23,7 +23,7 @@ from PySide6.QtQuick import QQuickWindow, QSGRendererInterface
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from cat_app import link
-from cat_app.backend import APP_DATA, ASSETS, Backend, Images
+from cat_app.backend import ASSETS, Backend, Images
 from core.config import resolve_path
 
 HERE = Path(__file__).resolve().parent
