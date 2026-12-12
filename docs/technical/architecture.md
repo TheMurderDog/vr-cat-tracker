@@ -12,6 +12,14 @@ Each loop of `cat_tracker.run`:
    Before opening, `capture.camera.resolve_ids` finds each camera by the USB device path saved in
    `cameras.devices` (Windows' DirectShow list, `capture.devices`), so ids shifting when a headset is plugged in
    don't swap cameras, and it never opens a device matching `cameras.exclude`.
+   **Ids while running.** Windows can renumber cameras that are already open when one is plugged back in, and
+   OpenCV's DirectShow backend keeps one slot per id, so a camera left at its old id can end up showing another
+   camera's picture (seen on the test setup after unplugging all four and plugging them back in). In
+   `capture.camera`: no two cameras open the same id, each open is checked against the camera's device path
+   straight after, a watcher thread compares Windows' list every 2 s and reopens a camera whose id changed, and two
+   cameras sending nearly the same picture for 1 s are both reopened. Tested with a pretend camera list
+   (`tests/test_camera_renumber.py`); the setup screen (`tools/camera_setup.py`) has its own reconnect code and
+   doesn't use this yet.
    **Frame rate.** Setup, preview, calibration and, by default, the tracker (`settings/cat_tracker.yaml`
    `cameras.fps: full`) all open the cameras at `settings/cameras.yaml`'s `cameras.fps`. Each camera logs once what
    it really gives ("asked 30 fps, the camera gives 122; keeping 122"): many cameras ignore the asked speed and send
