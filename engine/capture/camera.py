@@ -57,8 +57,8 @@ def row_tear(frame):
     """How sharply one row of a picture differs from the next, at the worst row, against the usual step between rows
     (median). When a picture loses data on the way (a loose plug, a failing cable), the rest of it is shifted
     sideways or left grey, so one row boundary differs all the way across. Measured on the test setup's saved
-    pictures (Dec 2026): 19 broken ones 28 to 71, 1,706 good ones at most about 5. Every 2nd row and 16th column of
-    the green channel: about 0.1 ms for a 1280x720 picture."""
+    pictures (Dec 2026, saved JPEGs): 19 broken ones 14 to 45, 1,706 good ones at most 4.5. Every 2nd row and 16th
+    column of the green channel: about 0.1 ms for a 1280x720 picture."""
     g = (frame[::2, ::16, 1] if frame.ndim == 3 else frame[::2, ::16]).astype(np.int16)
     d = np.abs(np.diff(g, axis=0)).mean(axis=1)
     return float(d.max() / max(float(np.median(d)), 0.5))
