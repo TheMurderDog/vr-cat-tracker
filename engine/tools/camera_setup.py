@@ -36,7 +36,7 @@ import cv2
 import numpy as np
 import yaml
 
-from capture.camera import (AUTO_FPS, BACKENDS, BLOCKY_LIMIT, RESCAN_EVERY_S, ROTATIONS, UNPLUG_AFTER_S, unplugged_frame, CameraStats, camera_keys, camera_names, jpeg_blocky, excluded, label_tile,
+from capture.camera import (AUTO_FPS, BACKENDS, BLOCKY_LIMIT, RESCAN_EVERY_S, ROTATIONS, UNPLUG_AFTER_S, TearCheck, unplugged_frame, CameraStats, camera_keys, camera_names, jpeg_blocky, excluded, label_tile,
                             outlined_text, resolve_ids, rotations, spoken, spoken_list, tile_grid)
 from capture import focus as camfocus
 from capture.devices import list_devices, looks_like_headset
@@ -500,6 +500,7 @@ class Found:
         self.device_index = device_id  # Windows' number for it now (self.id stays the same: the screen's handle)
         import collections
         self.quality = collections.deque(maxlen=240)  # blockiness of recent good frames (about 2 s)
+        self.tear = TearCheck()  # torn pictures (a loose plug or cable), see capture.camera
         self.state = "ok"               # or "unplugged": waiting to come back (Setup.rescan reopens it)
         hold_cameras()  # wait while another tool still has the cameras
         self._start_capture()
@@ -606,7 +607,7 @@ class Found:
             prev = sig
             last_new = self.last_new = time.monotonic()
             b = jpeg_blocky(frame)
-            if b > BLOCKY_LIMIT:  # damaged on the way (USB): counted, never shown or measured
+            if b > BLOCKY_LIMIT or self.tear(frame):  # damaged on the way (USB, cable): counted, never shown
                 self.stats.broken += 1
                 continue
             self.quality.append(b)  # the picture quality line: the camera's own compression
@@ -642,7 +643,7 @@ class Found:
             bright = (f"brightness {b:.0f}/255, grain {grain:.1f}: a bit dark", YELLOW)
         seen = st.frames + st.broken
         share = 100.0 * st.broken / seen if seen else 0.0
-        damaged = (f"damaged frames {share:.1f}%" + (": move it to a USB port on another controller, not a shared hub"
+        damaged = (f"damaged frames {share:.1f}%" + (": push its cable in firmly at both ends, or try another cable or USB port"
                                                      if share >= 1 else ""), GREEN if share < 1 else YELLOW if share < 5 else RED)
         recent = getattr(self, "quality", ())
         q = float(np.median(recent)) if len(recent) >= 20 else None
@@ -675,7 +676,8 @@ class Found:
                            "Move it to a USB port on another controller (not a hub shared with another camera).")
         if broken_share >= 0.01:
             out["damaged"] = (f"Damaged pictures ({100 * broken_share:.1f}% lately)",
-                              "Not enough USB bandwidth: use a USB port on another controller, not a shared hub.")
+                              "Usually the cable, a plug or USB bandwidth: push the cable in firmly at both ends, "
+                              "then try another cable, or a USB port on another controller.")
         recent = getattr(self, "quality", ())
         if len(recent) >= 20 and float(np.median(recent)) >= QUALITY_YELLOW:
             out["blocky"] = ("Blurry, blocky pictures (heavy compression)", "Press M in this view to test its other modes.")
@@ -2440,7 +2442,8 @@ HELP_TEXT = [
     ("The checks (big view)", None),
     ("fps", "pictures a second. Many cameras give 120 at this size even when asked for 30: that's fine."),
     ("dropped", "pictures that came late or not at all. A few are normal."),
-    ("damaged frames", "pictures cut short (blocky at the bottom). Over 1%: not enough USB bandwidth."),
+    ("damaged frames", "pictures cut short (blocky at the bottom) or torn (rows shifted sideways, grey bottom). "
+                       "Over 1%: check the cable and plugs, or USB bandwidth."),
     ("picture quality", "how blocky the compression is. Under 1.6 is good."),
     ("flicker", "the room light pulsing in the picture. Over 1%: set a fixed exposure, or other lights."),
     ("brightness", "0 is black, 255 white. Between 40 and 220 is fine."),
