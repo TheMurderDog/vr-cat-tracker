@@ -114,12 +114,18 @@ See [docs/SECURITY.md](docs/SECURITY.md). Report security problems privately thr
 **Without hardware.** From `engine`, with the project's `.venv`:
 
 ```
-..\.venv\Scripts\python.exe tests\test_ultra_imports.py
+..\.venv\Scripts\python.exe tests\run_all.py
 ..\.venv\Scripts\python.exe -m cat_tracker.run --help
 ```
 
-The tests in `engine/tests` are plain Python scripts (no pytest needed), so run each one directly. New tests should
-work the same way and must not open cameras or SteamVR.
+`tests\run_all.py` runs every test in `engine/tests`, one line each, then a lint that only looks for unused or
+undefined names (`engine/ruff.toml`; `pip install ruff` for it, otherwise it says the lint was skipped). Give it part
+of a file name to run only those tests, for example `tests\run_all.py watchdog`. A test that needs PySide6 shows as
+skipped when the app isn't installed. The same command runs on GitHub for every pull request, with `--strict`, so a
+skip counts there as a failure.
+
+The tests are plain Python scripts (no pytest needed), and each one can also be run by itself. New tests should work
+the same way, be named `test_*.py`, and must not open cameras or SteamVR.
 
 [docs/technical/README.md](docs/technical/README.md) has a few more checks that load the settings and write the boards
 without touching `my_data`.

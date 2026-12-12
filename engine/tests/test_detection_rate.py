@@ -32,7 +32,7 @@ def simulate(path, seen, secs, new, start=10.0, you=(0.0, 0.0), seed=1, tripwire
     """path(t) -> (x, z) of the cat; seen(t) -> the cameras find it. Returns [(t, period)] after each look."""
     rng = np.random.default_rng(seed)
     track, motion, rate = CatTrack(FC), Motion(OC), DetectionRate(DC, OC)
-    fast, idle = 1 / float(DC.get("rate_hz", 8)), 1 / float(DC.get("idle_rate_hz", 3))
+    idle = 1 / float(DC.get("idle_rate_hz", 3))
     period, last_det, last_true, t, out = idle, -1e9, None, 0.0, []
     while t < secs:
         t += LOOP

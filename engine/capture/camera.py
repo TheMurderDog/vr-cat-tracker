@@ -56,6 +56,22 @@ def jpeg_blocky(frame):
 UNPLUG_AFTER_S = 2.0    # no new frame for this long: the camera is treated as unplugged, and its device released
 RESCAN_EVERY_S = 2.0    # while unplugged, how often Windows' device list is checked for it (off the frame loop)
 
+# Camera numbers (ids). Windows numbers the cameras in the order it lists them, and OpenCV's DirectShow backend keeps
+# one slot per number for the whole program. When cameras are plugged back in, Windows can renumber the ones already
+# open; a camera kept at its old number could then show another camera's picture (seen Dec 2026: all four unplugged
+# and plugged back in, and South showed West's picture under South's name). So:
+# - no two cameras open the same number (_HELD);
+# - right after a camera opens, its number is checked against its USB device, in case Windows renumbered meanwhile;
+# - a watcher thread compares the list every RESCAN_EVERY_S and reopens a camera whose number changed;
+# - and in case all of that misses something: two cameras sending the same picture are both reopened (_THUMBS).
+_HELD = {}                  # id -> the Camera that has it open
+_THUMBS = {}                # Camera -> (its newest 32x24 grey thumbnail, time.monotonic())
+_IDS_LOCK = threading.Lock()
+_watcher = []               # the watcher thread, once started
+TWIN_DIFF = 1.0             # thumbnails closer than this (mean grey level difference, 0-255) are the same picture
+TWIN_MIN_STD = 6.0          # ...unless the picture is nearly plain (dark, or a covered lens): those can match by chance
+TWIN_S = 1.0                # the same picture this long before both cameras are reopened
+
 
 def unplugged_frame(width, height, name, missing=False):
     """What an unplugged (or not yet found) camera shows instead of a picture, in any tool: dark, with its state."""
@@ -249,9 +265,10 @@ def camera_slot(cfg, which):
 
 
 class Camera:
-    def __init__(self, slot, device_id, cam_cfg, rotation):
+    def __init__(self, slot, device_id, cam_cfg, rotation, path=None):
         self.slot = slot
         self.device_id = device_id
+        self.path = path      # its USB device path (DirectShow), when known: what its id is checked against
         self.cfg = cam_cfg
         self.rotation = ROTATIONS[rotation]
         self.name = camera_names(cam_cfg)[slot]  # people-facing name from cameras.names; slots 0-3 in code
@@ -276,6 +293,8 @@ class Camera:
         self.events = []      # ("unplugged" or "back", time): tools that speak say it once (pop_events)
         self.unplug_after_s = float(cam_cfg.get("unplug_after_s", UNPLUG_AFTER_S))
         self.autofocus_stuck = False  # the setup screen's focus lock found its autofocus can't be switched off
+        self._reopen = None   # why it must be closed and opened again (its id changed), set from another thread
+        self._twin_since = None  # since when its picture has matched another camera's
 
     # ---- setup --------------------------------------------------------------
 
@@ -310,9 +329,60 @@ class Camera:
         return None
 
     def _open(self):
+        hold_cameras(self.log)  # wait while another tool still has the cameras
+        self._claim()
+        try:
+            self._open_claimed()
+            self._check_path()
+        except Exception:
+            if self.cap is not None:
+                try:
+                    self.cap.release()
+                except Exception:  # noqa: BLE001
+                    pass
+                self.cap = None
+            self._unclaim()
+            raise
+
+    def _claim(self):
+        """Take its id; refused while another camera has that id open (two cameras on one id share one picture)."""
+        with _IDS_LOCK:
+            other = _HELD.get(self.device_id)
+            if other is not None and other is not self:
+                raise RuntimeError(f"id {self.device_id} is open as the {other.name} camera")
+            for k in [k for k, v in _HELD.items() if v is self]:
+                del _HELD[k]
+            _HELD[self.device_id] = self
+
+    def _unclaim(self):
+        with _IDS_LOCK:
+            for k in [k for k, v in _HELD.items() if v is self]:
+                del _HELD[k]
+            _THUMBS.pop(self, None)
+
+    def _check_path(self):
+        """Right after opening: is its id still its own USB device? Windows may have renumbered in between."""
+        if not self.path or self.cfg.get("backend", "any") != "dshow":
+            return
+        from capture.devices import list_devices
+        devs = list_devices()
+        if not devs:  # can't be read just now: the watcher checks again shortly
+            return
+        paths = [p for _, p in devs]
+        if self.device_id >= len(paths) or paths[self.device_id] != self.path:
+            now = paths.index(self.path) if self.path in paths else None
+            raise RuntimeError(f"Windows renumbered the cameras while it opened (id {self.device_id} is another "
+                               f"camera now{'' if now is None else f'; it is id {now}'})")
+
+    def must_reopen(self, why):
+        """Ask its capture thread to close it and open it again (from any thread)."""
+        with self._lock:
+            if self._reopen is None:
+                self._reopen = why
+
+    def _open_claimed(self):
         c = self.cfg
         backend = BACKENDS[c.get("backend", "any")]
-        hold_cameras(self.log)  # wait while another tool still has the cameras
         cap = cv2.VideoCapture(self.device_id, backend)
         if not cap.isOpened():
             raise RuntimeError(f"camera id {self.device_id} did not open on {c.get('backend')}")
@@ -405,6 +475,8 @@ class Camera:
     def start(self):
         self._thread = threading.Thread(target=self._run, name=self.name, daemon=True)
         self._thread.start()
+        if self.cfg.get("backend", "any") == "dshow":
+            _start_watcher()
 
     def pop_events(self):
         """("unplugged" or "back", time) since the last call, for a tool to say once."""
@@ -412,48 +484,68 @@ class Camera:
             out, self.events = self.events, []
         return out
 
-    def _wait_for_return(self, missing=False):
+    def _wait_for_return(self, missing=False, reopen=False):
         """Unplugged (or missing from the start): release the device, then every RESCAN_EVERY_S look for it in
         Windows' device list (on its old USB port, or on a new one when it's the only new camera) and open it.
-        Returns when it's there, or when stopped."""
+        reopen: it's plugged in but its id changed (or it showed another camera's picture): the same, trying at once,
+        and nothing said aloud. Its picture isn't used meanwhile (it counts as unplugged). Returns when it's there, or
+        when stopped."""
         self.state = "missing" if missing else "unplugged"
         with self._lock:
             self._latest = None
-            self.events.append((self.state, time.monotonic()))
+            if not reopen:
+                self.events.append((self.state, time.monotonic()))
         if missing:
             self.log.warning("%s isn't there yet (unplugged, or another program is using it): it joins when it can",
                              self.name)
-        else:
+        elif not reopen:
             self.log.warning("%s stopped sending pictures (unplugged?): waiting for it to come back", self.name)
         try:
             if self.cap is not None:
                 self.cap.release()
         except Exception:  # noqa: BLE001
             pass
-        while not self._stop.wait(RESCAN_EVERY_S):
+        self.cap = None
+        self._unclaim()
+        was, why_not, wait = self.device_id, None, 0.0 if reopen else RESCAN_EVERY_S
+        while not self._stop.wait(wait):
+            wait = RESCAN_EVERY_S
             try:
                 from capture.devices import list_devices
-                ids, problems = resolve_ids(self.cfg, devices=list_devices())  # now: no waiting inside
+                paths = {}
+                ids, problems = resolve_ids(self.cfg, devices=list_devices(), paths_out=paths)  # no waiting inside
             except Exception:  # noqa: BLE001  (the device list can't be read for a moment)
                 continue
             if self.slot in problems or self.slot >= len(ids):
                 continue
             self.device_id = ids[self.slot]
+            self.path = paths.get(self.slot, self.path)
+            ok = False
             try:
                 self._open()
                 ok, frame = self.cap.read()
-            except Exception:  # noqa: BLE001  (another program has it, or it's still waking up)
-                ok = False
+            except Exception as e:  # noqa: BLE001  (another program has it, or it's still waking up)
+                if str(e) != why_not:  # each new reason once (e.g. its id is still another camera's)
+                    why_not = str(e)
+                    self.log.debug("%s: not yet (%s)", self.name, e)
             if ok and frame is not None:
                 self.state = "ok"
                 with self._lock:
-                    self.events.append(("back", time.monotonic()))
-                self.log.info("%s is back (id %d)", self.name, self.device_id)
+                    if not reopen:
+                        self.events.append(("back", time.monotonic()))
+                saved = list(self.cfg.get("devices") or [])
+                moved = self.path and self.slot < len(saved) and saved[self.slot] and saved[self.slot] != self.path
+                self.log.info("%s is back (id %d%s)%s", self.name, self.device_id,
+                              "" if self.device_id == was else f", was {was}",
+                              ": on a new USB port, the only new camera, so it keeps its settings" if moved else "")
                 return True
             try:
-                self.cap.release()
+                if self.cap is not None:
+                    self.cap.release()
             except Exception:  # noqa: BLE001
                 pass
+            self.cap = None
+            self._unclaim()
         return False
 
     def _run(self):
@@ -465,6 +557,14 @@ class Camera:
                 return
             cap, last_new = self.cap, time.monotonic()
         while not self._stop.is_set():
+            if self._reopen is not None:  # its id changed, or it showed another camera's picture
+                with self._lock:
+                    why, self._reopen = self._reopen, None
+                self.log.warning("%s: %s; opening it again", self.name, why)
+                if not self._wait_for_return(reopen=True):
+                    return
+                cap, prev_sig, last_new = self.cap, None, time.monotonic()
+                continue
             if time.monotonic() - last_new > self.unplug_after_s:  # no new picture for a while: unplugged
                 if not self._wait_for_return():
                     return
@@ -507,7 +607,10 @@ class Camera:
                                      self.name, st.broken)
                 continue
             small = cv2.resize(frame, (32, 24), interpolation=cv2.INTER_AREA)
-            st.on_frame(t_ns, cv2.cvtColor(small, cv2.COLOR_BGR2GRAY))
+            gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+            st.on_frame(t_ns, gray)
+            if self._same_as_another(gray, time.monotonic()):  # not passed on: it may be the other camera's
+                continue
             seq += 1
             with self._lock:
                 self._latest = (frame, t_ns, seq)
@@ -516,6 +619,30 @@ class Camera:
                 self.tell_speed(st.fps())
             if self.frame_hook is not None:
                 self.frame_hook(frame, t_ns)
+
+    def _same_as_another(self, gray, now):
+        """True once its picture has matched another open camera's for TWIN_S: two cameras opened as one (see
+        _HELD). Both are then reopened. Two real cameras in different spots rarely send pictures this close."""
+        with _IDS_LOCK:
+            _THUMBS[self] = (gray, now)
+            others = [(cam, g) for cam, (g, t) in _THUMBS.items() if cam is not self and now - t < 0.5]
+        twin = None
+        if others and float(gray.std()) >= TWIN_MIN_STD:
+            twin = next((cam for cam, g in others
+                         if float(cv2.absdiff(g, gray).mean()) < TWIN_DIFF), None)
+        if twin is None:
+            self._twin_since = None
+            return False
+        if self._twin_since is None:
+            self._twin_since = now
+        if now - self._twin_since < TWIN_S:
+            return False
+        self._twin_since = None
+        self.log.warning("%s and %s are sending the same picture (two cameras opened as one): opening both again",
+                         self.name, twin.name)
+        self.must_reopen(f"it sent the same picture as {twin.name}")
+        twin.must_reopen(f"it sent the same picture as {self.name}")
+        return True
 
     def tell_speed(self, real):
         """Log the speed asked for and the speed the camera really gives. Many cameras offer only their top speed at
@@ -566,6 +693,47 @@ class Camera:
             self._thread.join(timeout=2)
         if self.cap is not None:
             self.cap.release()
+        self._unclaim()
+
+
+def _start_watcher():
+    """Once per program: a thread that reopens a camera whose id Windows changed (see _HELD)."""
+    with _IDS_LOCK:
+        if _watcher:
+            return
+        t = threading.Thread(target=_watch_ids, name="camera ids", daemon=True)
+        _watcher.append(t)
+    t.start()
+
+
+def check_ids(devices):
+    """One look at Windows' camera list (devices: list_devices()): every open camera whose USB device has a different
+    id now is asked to reopen. Returns the cameras asked."""
+    if not devices:  # can't be read just now, or a bad read mid-unplug: next time
+        return []
+    paths = [p for _, p in devices]
+    with _IDS_LOCK:
+        held = [(i, cam) for i, cam in _HELD.items() if cam.path and cam.state == "ok"]
+    asked = []
+    for i, cam in held:
+        if cam.path in paths and paths.index(cam.path) != i:
+            cam.must_reopen(f"Windows renumbered the cameras (it was id {i}, now {paths.index(cam.path)})")
+            asked.append(cam)
+    return asked
+
+
+def _watch_ids():
+    from capture.devices import list_devices
+    while True:
+        time.sleep(RESCAN_EVERY_S)
+        with _IDS_LOCK:
+            busy = bool(_HELD)
+        if not busy:
+            continue
+        try:
+            check_ids(list_devices())
+        except Exception:  # noqa: BLE001  (the list can't be read for a moment)
+            pass
 
 
 def excluded(c, name, path):
@@ -574,13 +742,14 @@ def excluded(c, name, path):
     return any(str(p).lower() in text for p in (c.get("exclude") or []) if str(p).strip())
 
 
-def resolve_ids(cfg, log=None, devices=None):
+def resolve_ids(cfg, log=None, devices=None, paths_out=None):
     """The OpenCV id to open for each camera slot now, and a problem message per slot that can't be opened.
 
     With cameras.backend: dshow and cameras.devices saved (one device path per camera, by the setup screen), each
     camera is found by its path, so plugging a headset in or out (which shifts every id after it) doesn't swap
     cameras. Ids alone are used when the device list can't be read, or for other backends (their order differs).
-    An excluded device (cameras.exclude) is never opened. Returns (ids, {slot: message})."""
+    An excluded device (cameras.exclude) is never opened. Returns (ids, {slot: message}). paths_out, a dict if given,
+    gets each camera's USB device path (slot -> path), which its id is checked against while it runs."""
     from capture.devices import list_devices  # Windows-only ctypes code, loaded only when needed
 
     c = cfg["cameras"] if "cameras" in cfg else cfg
@@ -632,6 +801,10 @@ def resolve_ids(cfg, log=None, devices=None):
         if log:
             log.info("%s camera is on a new USB port (id %d): the only new camera, so it keeps its settings",
                      names[slot], ids[slot])
+    if paths_out is not None:
+        for slot, i in enumerate(ids):
+            if slot not in problems and 0 <= i < len(devs):
+                paths_out[slot] = devs[i][1]
     return ids, problems
 
 
@@ -695,13 +868,14 @@ def open_cameras(cfg, log, on_open=None):
     if not c.get("ids"):
         log.error("No cameras chosen yet: run 1_connect_cameras\\1_set_up_cameras.bat first and save (s).")
         return cams, [(None, None, "no cameras chosen yet")]
-    ids, problems = resolve_ids(cfg, log)
+    paths = {}
+    ids, problems = resolve_ids(cfg, log, paths_out=paths)
     for slot, (device_id, rotation) in enumerate(zip(ids, rotations(cfg))):
         if slot in problems and "cameras.exclude" in problems[slot]:
             log.error(problems[slot])
             errors.append((slot, device_id, problems[slot]))
             continue
-        cam = Camera(slot, device_id, c, rotation)
+        cam = Camera(slot, device_id, c, rotation, path=paths.get(slot))
         if slot in problems:
             log.warning("%s; starting without it: it joins when it's there", problems[slot])
             cam.state = "missing"

@@ -1,0 +1,6 @@
+# Lint for unused imports, unused variables and undefined names only (pyflakes, "F").
+# No formatter and no style rules: a reformat would bury every later change. Run by tests/run_all.py.
+target-version = "py312"
+
+[lint]
+select = ["F"]

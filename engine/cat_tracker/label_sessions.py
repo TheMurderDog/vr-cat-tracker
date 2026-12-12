@@ -142,7 +142,6 @@ def choose(win, rows, can_close=False, filt="all", wait_key=None):
 
     cv2.setMouseCallback(win, on_mouse)
     wait_key = wait_key or cv2.waitKey
-    root = rows[0].get("_root") if rows else None
     while True:
         cv2.imshow(win, panel.draw())
         k = wait_key(30) & 0xFF
