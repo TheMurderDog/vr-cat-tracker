@@ -1098,11 +1098,23 @@ def identity_min():
 
 
 def _references(cfg, log):
-    """The room calibration's reference pictures (capture.identity.References), or None without them."""
+    """The room calibration's reference pictures (capture.identity.References), or None without them. Every
+    calibrated camera's picture is loaded, also those of cameras left out of the settings: a camera left out can
+    still be plugged into another's USB port (seen Dec 2026: North left out, and its camera filed as South)."""
     try:
+        import json
+
         from capture.identity import References
         from core.config import get, resolve_path
-        refs = References.load(resolve_path(get(cfg, "calibration.dir", "my_data/calibration")), camera_keys(cfg))
+        folder = resolve_path(get(cfg, "calibration.dir", "my_data/calibration"))
+        keys = list(camera_keys(cfg))
+        try:
+            room = json.loads((folder / "room.json").read_text(encoding="utf-8"))
+            keys += [str(k) for k in (c.get("key", c.get("name")) for c in room.get("cameras", []))
+                     if k is not None and str(k) not in keys]
+        except (OSError, ValueError, AttributeError, TypeError):
+            pass  # no room calibration (yet): the settings' cameras only
+        refs = References.load(folder, keys)
     except Exception as e:  # noqa: BLE001  (the check is an extra: the cameras work without it)
         log.warning("Can't check which camera is which (%s): going by USB port only", e)
         return None

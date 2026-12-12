@@ -230,6 +230,41 @@ def one_camera_in_a_wrong_place_is_left_out():
             c.stop()
 
 
+def camera_left_out_is_noticed():
+    """Three cameras in the settings, North left out (seen Dec 2026): North's camera is in South's USB port. Its
+    picture is compared with North's calibration picture too, so it isn't used as South."""
+    import json
+    import logging
+    camera.cv2.VideoCapture = PretendCapture
+    folder = Path(tempfile.mkdtemp())
+    for n, img in ROOMS.items():
+        cv2.imwrite(str(folder / f"reference_{n}.png"), img)
+    (folder / "room.json").write_text(json.dumps({"cameras": [{"key": n} for n in NAMES]}), encoding="utf-8")
+    three = ["West", "South", "East"]
+    cfg = {"cameras": {"backend": "any", "ids": [0, 1, 2], "names": three, "width": W, "height": H, "fps": 30,
+                       "fourcc": "MJPG", "open_delay_s": 0.0},
+           "calibration": {"dir": str(folder)}}
+    PretendCapture.SHOWN = {0: ROOMS["West"], 1: ROOMS["North"], 2: ROOMS["East"]}
+    camera._FIXED.clear()
+    cams, errors = camera.open_cameras(cfg, logging.getLogger("test"))
+    assert not errors
+    for c in cams:
+        c.start()
+    try:
+        by = {c.name: c for c in cams}
+        end = time.monotonic() + 10
+        while time.monotonic() < end and by["South"].state != "swapped":
+            time.sleep(0.05)
+        time.sleep(0.5)
+        assert by["South"].state == "swapped" and by["South"].looks_like == "North", (by["South"].state,
+                                                                                      by["South"].looks_like)
+        assert by["South"].latest()[2] == -1, "its picture isn't used as South's"
+        assert by["West"].state == "ok" and by["East"].state == "ok", (by["West"].state, by["East"].state)
+    finally:
+        for c in cams:
+            c.stop()
+
+
 def main():
     import logging
     logging.disable(logging.WARNING)  # the cameras' own "looks like" lines: expected here
@@ -237,6 +272,7 @@ def main():
     swapped_camera_is_not_used()
     swap_is_fixed()
     one_camera_in_a_wrong_place_is_left_out()
+    camera_left_out_is_noticed()
     print("ok: two cameras in each other's USB ports are used the right way round; a camera that can't be placed "
           "isn't used; cameras that look like themselves are left alone")
 
