@@ -551,7 +551,8 @@ def main():
         log.info("Log: %s", log_file)
         return 0 if good else 1
 
-    ids, problems = resolve_ids(cfg, log)
+    paths = {}
+    ids, problems = resolve_ids(cfg, log, paths_out=paths)
     known = (["Move left", "Move right", "Higher", "Lower", "Hold still", "Hold Board A up to the camera",
               "Bring the board closer, facing the camera", "Mirror on", "Mirror off", "Voice on",
               "Calculating. Please wait.", "Hold Board A up and tilt it", ALL_COVERED] + POSE_PROMPTS)
@@ -569,7 +570,7 @@ def main():
         for k, slot in enumerate(slots):
             name = names[slot]
             out_path = data_dir / f"intrinsics_{keys[slot]}.json"
-            cam = Camera(slot, ids[slot], c, rotations(cfg)[slot])
+            cam = Camera(slot, ids[slot], c, rotations(cfg)[slot], path=paths.get(slot))
             fresh = True
             if slot in problems:  # not there (yet): wait for it, it joins by itself (s skips it, q quits)
                 log.warning(problems[slot])
