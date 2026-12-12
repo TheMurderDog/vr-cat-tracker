@@ -1,0 +1,71 @@
+"""Is each camera the one its name says? Identical cameras are told apart only by the USB port they're in, so two
+plugged back into each other's ports swap names, and each is then used with the other's calibration (seen Dec 2026:
+North and South swapped after all four were unplugged, and the cat's marker jumped around, with no warning).
+
+The room calibration saved one picture per camera (my_data/calibration/reference_<key>.png). A camera's picture
+now is compared with every camera's reference picture, by matching small corner-like features (OpenCV's ORB): the
+right one typically matched 70 to 360 features on the test setup and the others under 15. A camera whose picture
+matches another camera's reference picture far better than its own counts as swapped. When nothing matches well
+(dark room, a lot moved since the calibration), it says nothing: it can only notice a swap, not prove there's none.
+"""
+
+import threading
+from pathlib import Path
+
+import cv2
+
+MIN_MATCHES = 30   # another camera's reference has to match at least this many features...
+TIMES = 3.0        # ...and this many times more than its own, before a camera counts as swapped
+SIDE = 640         # pictures are compared at this width (about 20 ms per comparison)
+RATIO = 0.75       # a feature match counts only when clearly better than the next best (Lowe's ratio test)
+
+
+def _features(img, orb):
+    if img is None:
+        return None
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+    h, w = gray.shape[:2]
+    if w > SIDE:
+        gray = cv2.resize(gray, (SIDE, int(round(h * SIDE / w))), interpolation=cv2.INTER_AREA)
+    _, des = orb.detectAndCompute(gray, None)
+    return des
+
+
+def _count(des_a, des_b):
+    if des_a is None or des_b is None or len(des_a) < 2 or len(des_b) < 2:
+        return 0
+    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(des_a, des_b, k=2)
+    return sum(1 for p in pairs if len(p) == 2 and p[0].distance < RATIO * p[1].distance)
+
+
+class References:
+    """Every camera's reference picture, by calibration key. images: {key: picture} (raw, as the camera sends it)."""
+
+    def __init__(self, images):
+        self._orb = cv2.ORB_create(1000)
+        self._lock = threading.Lock()
+        self.des = {k: _features(img, self._orb) for k, img in images.items() if img is not None}
+
+    @classmethod
+    def load(cls, folder, keys):
+        """From my_data/calibration: None when fewer than two cameras have a reference picture (nothing to compare)."""
+        files = {k: Path(folder) / f"reference_{k}.png" for k in keys}
+        images = {k: cv2.imread(str(f)) for k, f in files.items() if f.is_file()}
+        images = {k: v for k, v in images.items() if v is not None}
+        return cls(images) if len(images) >= 2 else None
+
+    def verdict(self, frame, own_key):
+        """("ok" | "swapped" | "unknown", best other key, matches with its own reference, matches with that one).
+        frame: a raw picture from the camera filed under own_key."""
+        if own_key not in self.des:
+            return "unknown", None, 0, 0
+        with self._lock:  # one ORB object, used by every camera's check
+            live = _features(frame, self._orb)
+        scores = {k: _count(live, d) for k, d in self.des.items()}
+        own = scores.pop(own_key)
+        if not scores:
+            return "unknown", None, own, 0
+        best = max(scores, key=scores.get)
+        if scores[best] >= MIN_MATCHES and scores[best] >= TIMES * max(own, 1):
+            return "swapped", best, own, scores[best]
+        return "ok", best, own, scores[best]

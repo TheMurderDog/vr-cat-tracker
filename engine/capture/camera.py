@@ -71,16 +71,25 @@ _watcher = []               # the watcher thread, once started
 TWIN_DIFF = 1.0             # thumbnails closer than this (mean grey level difference, 0-255) are the same picture
 TWIN_MIN_STD = 6.0          # ...unless the picture is nearly plain (dark, or a covered lens): those can match by chance
 TWIN_S = 1.0                # the same picture this long before both cameras are reopened
+ID_SETTLE_S = 2.0           # identity check (capture.identity): this long after a camera opens (exposure settles)
+ID_RECHECK_S = 30.0         # ...and again this often while it looks like another camera
 
 
-def unplugged_frame(width, height, name, missing=False):
-    """What an unplugged (or not yet found) camera shows instead of a picture, in any tool: dark, with its state."""
+def unplugged_frame(width, height, name, missing=False, looks_like=None):
+    """What an unplugged (or not yet found) camera shows instead of a picture, in any tool: dark, with its state.
+    looks_like: it's there, but its picture looks like that camera's (capture.identity): its picture isn't used."""
     img = np.full((height, width, 3), 25, np.uint8)
     s = height / 720
-    lines = [(f"{name}: {'not found yet' if missing else 'unplugged'}", (80, 80, 255), 1.6),
-             ("waiting for it...", (240, 240, 240), 1.1),
-             ("Check its cable, and close other programs using it: it joins by itself." if missing else
-              "Plug it back in: it reconnects by itself.", (180, 180, 180), 0.8)]
+    if looks_like:
+        lines = [(f"{name}: looks like the {looks_like} camera", (80, 80, 255), 1.4),
+                 ("its picture isn't used", (240, 240, 240), 1.1),
+                 ("Their USB cables may be swapped: swap them back, or run 1_set_up_cameras.bat.", (180, 180, 180),
+                  0.8)]
+    else:
+        lines = [(f"{name}: {'not found yet' if missing else 'unplugged'}", (80, 80, 255), 1.6),
+                 ("waiting for it...", (240, 240, 240), 1.1),
+                 ("Check its cable, and close other programs using it: it joins by itself." if missing else
+                  "Plug it back in: it reconnects by itself.", (180, 180, 180), 0.8)]
     y = int(height * 0.42)
     for text, colour, scale in lines:
         sc = scale * s
@@ -238,6 +247,8 @@ def say_camera_events(cams, voice, now=None, log=None):
         for what, _ in (c.pop_events() if hasattr(c, "pop_events") else []):
             text = (f"{spoken(c.name, True)} was unplugged. Plug it back in and it reconnects by itself."
                     if what == "unplugged" else
+                    f"{spoken(c.name, True)} looks like the {getattr(c, 'looks_like', None) or 'wrong'} camera. "
+                    "Their USB cables may be swapped." if what == "swapped" else
                     f"{spoken(c.name, True)} isn't there yet. Check its cable, and close other programs using it." if what == "missing"
                     else f"{spoken(c.name, True)} is back.")
             said.append(text)
@@ -294,6 +305,12 @@ class Camera:
         self.autofocus_stuck = False  # the setup screen's focus lock found its autofocus can't be switched off
         self._reopen = None   # why it must be closed and opened again (its id changed), set from another thread
         self._twin_since = None  # since when its picture has matched another camera's
+        # identity check (capture.identity): open_cameras sets these when the room calibration's pictures exist
+        self.identity = None     # References, or None: no check
+        self.key_names = {}      # calibration key -> camera name, to say which camera it looks like
+        self.looks_like = None   # while state is "swapped": the name of the camera its picture looks like
+        self._id_due = None      # time.monotonic() of its next identity check (None: none due)
+        self._id_busy = False
 
     # ---- setup --------------------------------------------------------------
 
@@ -506,6 +523,7 @@ class Camera:
             pass
         self.cap = None
         self._unclaim()
+        self.looks_like = None
         was, why_not, wait = self.device_id, None, 0.0 if reopen else RESCAN_EVERY_S
         while not self._stop.wait(wait):
             wait = RESCAN_EVERY_S
@@ -529,6 +547,7 @@ class Camera:
                     self.log.debug("%s: not yet (%s)", self.name, e)
             if ok and frame is not None:
                 self.state = "ok"
+                self._id_due = time.monotonic() + ID_SETTLE_S if self.identity is not None else None
                 with self._lock:
                     if not reopen:
                         self.events.append(("back", time.monotonic()))
@@ -551,6 +570,8 @@ class Camera:
         cap, st = self.cap, self.stats
         seq, prev_sig = 0, None
         last_new = time.monotonic()
+        if self.identity is not None and self.state == "ok":
+            self._id_due = last_new + ID_SETTLE_S
         if self.state == "missing":  # not there when the tool started: wait for it, then go on as normal
             if not self._wait_for_return(missing=True):
                 return
@@ -613,11 +634,48 @@ class Camera:
             seq += 1
             with self._lock:
                 self._latest = (frame, t_ns, seq)
+            if self._id_due is not None and not self._id_busy and time.monotonic() >= self._id_due:
+                self._id_busy = True  # off the capture thread: a check takes some tens of milliseconds
+                threading.Thread(target=self._check_identity, args=(frame,), name=f"{self.name} identity",
+                                 daemon=True).start()
             if not self._speed_told and st.first_ns is not None and t_ns - st.first_ns > 2e9:
                 self._speed_told = True
                 self.tell_speed(st.fps())
             if self.frame_hook is not None:
                 self.frame_hook(frame, t_ns)
+
+    def _check_identity(self, frame):
+        """Does its picture look like its own reference picture, or clearly more like another camera's? A swapped
+        camera's picture isn't used (state "swapped") and it's checked again every ID_RECHECK_S; one that looks
+        like itself is checked again only after it reconnects."""
+        try:
+            verdict, best, own_n, best_n = self.identity.verdict(frame, camera_keys(self.cfg)[self.slot])
+        except Exception as e:  # noqa: BLE001  (a check that can't run changes nothing)
+            self.log.debug("%s: identity check didn't run (%s)", self.name, e)
+            verdict, best, own_n, best_n = "unknown", None, 0, 0
+        try:
+            other = self.key_names.get(best, best)
+            if verdict == "swapped" and self.state == "ok":
+                self.looks_like, self.state = other, "swapped"
+                with self._lock:
+                    self.events.append(("swapped", time.monotonic()))
+                self.log.warning(
+                    "%s looks like the %s camera (%d features match %s's calibration picture, %d match its own): its "
+                    "picture isn't used. Two cameras may be in each other's USB ports: swap their cables back, or run "
+                    "1_connect_cameras\\1_set_up_cameras.bat to say which camera is which", self.name, other, best_n,
+                    other, own_n)
+            elif verdict != "swapped" and self.state == "swapped":
+                self.looks_like, self.state = None, "ok"
+                with self._lock:
+                    self.events.append(("back", time.monotonic()))
+                self.log.info("%s looks like itself again (%d features match its calibration picture)", self.name,
+                              own_n)
+            elif verdict == "ok":
+                self.log.info("%s looks like itself (%d features match its calibration picture, at most %d another's)",
+                              self.name, own_n, best_n)
+            self._id_due = time.monotonic() + ID_RECHECK_S if self.state == "swapped" else None
+        finally:
+            self._id_busy = False
 
     def _same_as_another(self, gray, now):
         """True once its picture has matched another open camera's for TWIN_S: two cameras opened as one (see
@@ -656,12 +714,15 @@ class Camera:
 
     def latest(self, rotated=True):
         """Most recent (frame, t_ns, seq) or None. Rotation to upright happens here, off the capture thread.
-        While unplugged: a picture saying so (seq -1, never a new frame), so every tool shows it without asking."""
-        if self.state in ("unplugged", "missing"):
+        While unplugged, or while its picture looks like another camera's: a picture saying so (seq -1, not a new
+        frame), so every tool shows it without asking, and nothing uses its real picture."""
+        state, looks_like = self.state, self.looks_like
+        if state in ("unplugged", "missing", "swapped"):
             w, h = int(self.cfg["width"]), int(self.cfg["height"])
             if rotated and self.rotation in (cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_90_COUNTERCLOCKWISE):
                 w, h = h, w
-            img = unplugged_frame(w, h, self.name, missing=self.state == "missing")
+            img = unplugged_frame(w, h, self.name, missing=state == "missing",
+                                  looks_like=looks_like if state == "swapped" else None)
             if not rotated and self.rotation is not None:  # raw frame: the tool rotates it upright itself
                 back = {cv2.ROTATE_90_CLOCKWISE: cv2.ROTATE_90_COUNTERCLOCKWISE,
                         cv2.ROTATE_90_COUNTERCLOCKWISE: cv2.ROTATE_90_CLOCKWISE, cv2.ROTATE_180: cv2.ROTATE_180}
@@ -706,7 +767,7 @@ def check_ids(devices):
         return []
     paths = [p for _, p in devices]
     with _IDS_LOCK:
-        held = [(i, cam) for i, cam in _HELD.items() if cam.path and cam.state == "ok"]
+        held = [(i, cam) for i, cam in _HELD.items() if cam.path and cam.state in ("ok", "swapped")]
     asked = []
     for i, cam in held:
         if cam.path in paths and paths.index(cam.path) != i:
@@ -851,11 +912,14 @@ def tile_grid(tiles):
     return np.vstack([np.pad(r, ((0, 0), (0, width - r.shape[1]), (0, 0))) for r in rows])
 
 
-def open_cameras(cfg, log, on_open=None):
+def open_cameras(cfg, log, on_open=None, identity=True):
     """Open every camera in settings/cameras.yaml in turn. Returns (cameras, errors).
     on_open(cam), if given, is called as each one opens (e.g. to start using it before the rest are ready).
     A camera that isn't there (unplugged, not listed yet, or another program has it) is returned anyway, waiting:
-    its picture says so, and it joins by itself when it's there. Only a device cameras.exclude forbids is an error."""
+    its picture says so, and it joins by itself when it's there. Only a device cameras.exclude forbids is an error.
+    identity: check each camera's picture against the room calibration's reference pictures (capture.identity), so
+    two cameras in each other's USB ports aren't used with each other's calibration. The room calibration itself
+    turns it off (it makes those pictures)."""
     c = cfg["cameras"]
     cams, errors = [], []
     if not c.get("ids"):
@@ -863,12 +927,14 @@ def open_cameras(cfg, log, on_open=None):
         return cams, [(None, None, "no cameras chosen yet")]
     paths = {}
     ids, problems = resolve_ids(cfg, log, paths_out=paths)
+    refs = _references(cfg, log) if identity else None
     for slot, (device_id, rotation) in enumerate(zip(ids, rotations(cfg))):
         if slot in problems and "cameras.exclude" in problems[slot]:
             log.error(problems[slot])
             errors.append((slot, device_id, problems[slot]))
             continue
         cam = Camera(slot, device_id, c, rotation, path=paths.get(slot))
+        cam.identity, cam.key_names = refs, dict(zip(camera_keys(c), camera_names(c)))
         if slot in problems:
             log.warning("%s; starting without it: it joins when it's there", problems[slot])
             cam.state = "missing"
@@ -884,6 +950,20 @@ def open_cameras(cfg, log, on_open=None):
         if cam.state == "ok":
             time.sleep(float(c.get("open_delay_s", 0.5)))
     return cams, errors
+
+
+def _references(cfg, log):
+    """The room calibration's reference pictures (capture.identity.References), or None without them."""
+    try:
+        from capture.identity import References
+        from core.config import get, resolve_path
+        refs = References.load(resolve_path(get(cfg, "calibration.dir", "my_data/calibration")), camera_keys(cfg))
+    except Exception as e:  # noqa: BLE001  (the check is an extra: the cameras work without it)
+        log.warning("Can't check which camera is which (%s): going by USB port only", e)
+        return None
+    if refs is None:
+        log.info("No room calibration pictures yet: cameras are told apart by USB port only")
+    return refs
 
 
 def wait_for_any(cams, log, seconds=15.0):

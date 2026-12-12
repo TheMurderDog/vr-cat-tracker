@@ -552,7 +552,7 @@ def run(args, cfg, rc, log, log_file, lens_dir, data_dir, names, size, voice, wi
 
     def opener():
         try:
-            _, errs = open_cameras(cfg, log, on_open)
+            _, errs = open_cameras(cfg, log, on_open, identity=False)  # it makes the reference pictures
             cam_errors.extend(errs)
         except Exception as e:  # noqa: BLE001
             log.error("Opening the cameras failed: %s", e)
