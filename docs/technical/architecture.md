@@ -25,8 +25,11 @@ Each loop of `cat_tracker.run`:
    the test setup: North and South swapped, and the marker jumped around). `capture.identity` compares each
    camera's picture with every camera's room calibration picture (`reference_<key>.png`), counting ORB feature
    matches that agree on one view change, 2 s after it opens or comes back (on its own thread). If another camera's
-   picture matches at least 30 and 3 times more than its own, it is "swapped": neither its picture nor that camera's
-   is used (the unplugged-style picture says which camera it looks like), and it's checked again every 30 s. With
+   picture matches at least 30 and 3 times more than its own, and that camera's picture doesn't clearly match its
+   own reference better than this one's, the two are in each other's USB ports: for that run each is opened on the
+   other's device (`_fix_swap`; the settings file isn't changed, once per pair per run) and the log and voice say so.
+   Otherwise it is "swapped": its picture isn't used (the unplugged-style picture says which camera it looks like),
+   nor the other camera's unless that one clearly looks like itself, and it's checked again every 30 s. With
    too few matches (dark room, the view changed since the calibration) the log says it can't tell, so it can notice a
    swap but can't rule one out. Measured on the test setup's pictures in `capture/identity.py`. The room calibration
    turns it off, since it makes those pictures.

@@ -143,13 +143,102 @@ def swapped_camera_is_not_used():
         c.stop()
 
 
+PORTS = {n: f"\\\\?\\usb#vid_32e4&pid_4689&mi_00#port-{n.lower()}#{{guid}}" for n in NAMES}  # saved per name
+
+
+def who(cam):
+    """Whose room the camera is passing on now (None while it passes on no real picture)."""
+    item = cam.latest(rotated=False)
+    if item is None or item[2] == -1:
+        return None
+    diff = {n: float(np.abs(cv2.resize(item[0], (160, 90)).astype(np.int16)
+                            - cv2.resize(r, (160, 90)).astype(np.int16)).mean()) for n, r in ROOMS.items()}
+    return min(diff, key=diff.get)
+
+
+def swap_is_fixed():
+    """DirectShow, ports saved per camera: North's and South's cameras in each other's ports are used the right way
+    round, without touching the settings file; with North's weak reference picture, as on the test PC."""
+    import capture.devices as devices
+    import logging
+    order = [PORTS[n] for n in NAMES]  # Windows lists the ports in this order: id = place in the list
+    devices.list_devices = lambda: [("HD USB Camera", pth) for pth in order]
+    # what is really plugged into each port: North's camera in South's port and South's in North's
+    PretendCapture.SHOWN = {0: ROOMS["South"], 1: ROOMS["West"], 2: ROOMS["North"], 3: ROOMS["East"]}
+    camera._FIXED.clear()
+    folder = Path(tempfile.mkdtemp())
+    for n, img in ROOMS.items():
+        cv2.imwrite(str(folder / f"reference_{n}.png"), img)
+    weak = cv2.GaussianBlur(ROOMS["North"], (0, 0), 9)
+    cv2.imwrite(str(folder / "reference_North.png"), (weak * 0.3 + 60).astype(np.uint8))
+    saved = [PORTS[n] for n in NAMES]
+    cfg = {"cameras": {"backend": "dshow", "ids": [0, 1, 2, 3], "names": NAMES, "width": W, "height": H, "fps": 30,
+                       "fourcc": "MJPG", "open_delay_s": 0.0, "find_wait_s": 0.0, "devices": list(saved)},
+           "calibration": {"dir": str(folder)}}
+    cams, errors = camera.open_cameras(cfg, logging.getLogger("test"))
+    assert not errors
+    for c in cams:
+        c.start()
+    try:
+        by = {c.name: c for c in cams}
+        end = time.monotonic() + 15
+        while time.monotonic() < end and not all(who(c) == c.name for c in cams):
+            time.sleep(0.05)
+        assert all(who(c) == c.name for c in cams), [(c.name, c.state, who(c)) for c in cams]
+        time.sleep(3 * camera.ID_SETTLE_S + 0.5)  # rechecked after the swap: still right, and not swapped back
+        assert all(who(c) == c.name and c.state == "ok" for c in cams), [(c.name, c.state, who(c)) for c in cams]
+        said = camera.say_camera_events(cams, None)
+        assert any("North camera's USB port" in t or "South camera's USB port" in t for t in said), said
+        assert by["North"].device_id == 2 and by["South"].device_id == 0, (by["North"].device_id,
+                                                                           by["South"].device_id)
+        assert cfg["cameras"]["devices"][0] == PORTS["South"], "swapped in memory, for reconnects this run"
+        assert saved == [PORTS[n] for n in NAMES], "the saved list itself isn't changed"
+    finally:
+        for c in cams:
+            c.stop()
+
+
+def one_camera_in_a_wrong_place_is_left_out():
+    """North's camera shows West's view while West looks like itself: nothing to swap; only North is left out."""
+    import capture.devices as devices
+    import logging
+    order = [PORTS[n] for n in NAMES]
+    devices.list_devices = lambda: [("HD USB Camera", pth) for pth in order]
+    PretendCapture.SHOWN = {0: ROOMS["West"], 1: ROOMS["West"], 2: ROOMS["South"], 3: ROOMS["East"]}
+    camera._FIXED.clear()
+    folder = Path(tempfile.mkdtemp())
+    for n, img in ROOMS.items():
+        cv2.imwrite(str(folder / f"reference_{n}.png"), img)
+    cfg = {"cameras": {"backend": "dshow", "ids": [0, 1, 2, 3], "names": NAMES, "width": W, "height": H, "fps": 30,
+                       "fourcc": "MJPG", "open_delay_s": 0.0, "find_wait_s": 0.0,
+                       "devices": [PORTS[n] for n in NAMES]},
+           "calibration": {"dir": str(folder)}}
+    cams, _ = camera.open_cameras(cfg, logging.getLogger("test"))
+    for c in cams:
+        c.start()
+    try:
+        by = {c.name: c for c in cams}
+        end = time.monotonic() + 10
+        while time.monotonic() < end and by["North"].state != "swapped":
+            time.sleep(0.05)
+        time.sleep(0.5)
+        assert by["North"].state == "swapped" and by["North"].looks_like == "West", (by["North"].state,)
+        assert by["West"].state == "ok" and who(by["West"]) == "West", "West looks like itself: still used"
+        assert by["North"].device_id == 0, "nothing was swapped"
+    finally:
+        for c in cams:
+            c.stop()
+
+
 def main():
     import logging
     logging.disable(logging.WARNING)  # the cameras' own "looks like" lines: expected here
     verdicts()
     swapped_camera_is_not_used()
-    print("ok: a camera in another camera's USB port is noticed and its picture isn't used; "
-          "cameras that look like themselves are left alone")
+    swap_is_fixed()
+    one_camera_in_a_wrong_place_is_left_out()
+    print("ok: two cameras in each other's USB ports are used the right way round; a camera that can't be placed "
+          "isn't used; cameras that look like themselves are left alone")
 
 
 if __name__ == "__main__":

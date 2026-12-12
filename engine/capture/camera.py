@@ -73,6 +73,8 @@ TWIN_MIN_STD = 6.0          # ...unless the picture is nearly plain (dark, or a 
 TWIN_S = 1.0                # the same picture this long before both cameras are reopened
 ID_SETTLE_S = 2.0           # identity check (capture.identity): this long after a camera opens (exposure settles)
 ID_RECHECK_S = 30.0         # ...and again this often while it looks like another camera
+ID_FIX = True               # two cameras clearly in each other's USB ports are used the right way round (see _fix_swap)
+_FIXED = set()              # pairs of slots already swapped this run
 
 
 def unplugged_frame(width, height, name, missing=False, looks_like=None):
@@ -249,6 +251,8 @@ def say_camera_events(cams, voice, now=None, log=None):
                     if what == "unplugged" else
                     f"{spoken(c.name, True)} looks like the {getattr(c, 'looks_like', None) or 'wrong'} camera. "
                     "Their USB cables may be swapped." if what == "swapped" else
+                    f"{spoken(c.name, True)} was in the {getattr(c, 'fixed_with', None) or 'other'} camera's USB "
+                    "port. Fixed for now." if what == "fixed" else
                     f"{spoken(c.name, True)} isn't there yet. Check its cable, and close other programs using it." if what == "missing"
                     else f"{spoken(c.name, True)} is back.")
             said.append(text)
@@ -309,6 +313,7 @@ class Camera:
         self.identity = None     # References, or None: no check
         self.key_names = {}      # calibration key -> camera name, to say which camera it looks like
         self.looks_like = None   # while state is "swapped": the name of the camera its picture looks like
+        self.fixed_with = None   # the camera it traded USB devices with this run (_fix_swap), if any
         self._id_due = None      # time.monotonic() of its next identity check (None: none due)
         self._id_busy = False
         self._partner = None     # the camera it looks like, marked swapped along with it
@@ -658,12 +663,17 @@ class Camera:
             verdict, best, own_n, best_n = "unknown", None, 0, 0
         try:
             other = self.key_names.get(best, best)
-            if verdict == "swapped" and self.state == "ok":
+            partner = next((c for c in getattr(self.identity, "cams", []) if c is not self and c.name == other), None)
+            fix = (self._fix_swap(partner, best, best_n, own_n) if verdict == "swapped" and self.state == "ok"
+                   else None)
+            if fix == "fixed":
+                pass  # both are being reopened on each other's USB device
+            elif verdict == "swapped" and self.state == "ok":
+                if fix == "partner_ok":  # that camera looks like itself: only this one is left out
+                    partner = None
                 self.looks_like, self.state = other, "swapped"
                 with self._lock:
                     self.events.append(("swapped", time.monotonic()))
-                partner = next((c for c in getattr(self.identity, "cams", []) if c is not self and c.name == other),
-                               None)
                 self.log.warning(
                     "%s looks like the %s camera (%d features match %s's calibration picture, %d match its own): %s. "
                     "Two cameras may be in each other's USB ports: swap their cables back, or run "
@@ -696,6 +706,53 @@ class Camera:
                             else None)
         finally:
             self._id_busy = False
+
+    def _fix_swap(self, partner, other_key, best_n, own_n):
+        """This camera's picture clearly matches `partner`'s calibration picture. If the partner's picture doesn't
+        clearly match its own one better than this camera's (often it has little to go by: a weak reference picture,
+        or a dark corner), the two are in each other's USB ports: swap their devices for this run (settings aren't
+        changed) and reopen both. Once per pair per run, so two unclear checks can't keep swapping them.
+        Returns "fixed"; "partner_ok" when the partner clearly looks like itself (then only this camera is left out);
+        or None (not done: the caller leaves both out)."""
+        if partner is None or partner.state != "ok":
+            return None
+        with partner._lock:
+            item = partner._latest
+        if item is None:
+            return None
+        keys = camera_keys(self.cfg)
+        try:
+            s = self.identity.scores(item[0])
+        except Exception:  # noqa: BLE001
+            return None
+        p_own, p_on_mine = s.get(keys[partner.slot], 0), s.get(keys[self.slot], 0)
+        if p_own >= identity_min() and p_own > p_on_mine:
+            self.log.warning("%s looks like %s, but %s also looks like itself (%d features against %d): not swapping",
+                             self.name, partner.name, partner.name, p_own, p_on_mine)
+            return "partner_ok"
+        if self.cfg.get("backend", "any") != "dshow" or not ID_FIX or not self.path or not partner.path:
+            return None
+        pair = frozenset((self.slot, partner.slot))
+        with _IDS_LOCK:
+            if pair in _FIXED:
+                return None
+            _FIXED.add(pair)
+            devices = self.cfg.setdefault("devices", [])
+            while len(devices) < len(self.cfg["ids"]):
+                devices.append(None)
+            mine, theirs = self.path, partner.path
+            devices[self.slot], devices[partner.slot] = theirs, mine  # in memory only, for reconnects this run
+        self.log.warning(
+            "%s and %s are in each other's USB ports (%s's picture matches %s's calibration picture: %d features "
+            "against %d; %s's matches %s's %d against its own %d): using them the right way round for this run. To "
+            "keep it that way, swap their cables back, or run 1_connect_cameras\\1_set_up_cameras.bat",
+            self.name, partner.name, self.name, partner.name, best_n, own_n, partner.name, self.name, p_on_mine, p_own)
+        for cam in (self, partner):
+            with cam._lock:
+                cam.events.append(("fixed", time.monotonic()))
+            cam.fixed_with = partner.name if cam is self else self.name
+            cam.must_reopen("swapping it with the camera in its USB port")
+        return "fixed"
 
     def _release_partner(self):
         """This camera no longer looks swapped (or went away): the camera it marked is checked on its own again."""
@@ -981,6 +1038,11 @@ def open_cameras(cfg, log, on_open=None, identity=True):
         if cam.state == "ok":
             time.sleep(float(c.get("open_delay_s", 0.5)))
     return cams, errors
+
+
+def identity_min():
+    from capture.identity import MIN_MATCHES
+    return MIN_MATCHES
 
 
 def _references(cfg, log):

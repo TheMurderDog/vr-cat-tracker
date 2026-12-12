@@ -12,7 +12,8 @@ Measured on the test setup's pictures (one per camera from 388 earlier sessions,
 camera was called swapped; the most features a wrong reference matched was 21; the real North/South swap matched
 122 to 146. Its North reference picture often matched under 30 even with the right camera (the view had changed
 since the calibration), so North was "can't tell" most of the time; a swap with North was still caught from the
-other camera's side, and camera.py then marks both. One check took about 27 ms there (up to 255 ms for the first),
+other camera's side. camera.py then uses the two the right way round for that run (or, when that isn't clear,
+leaves both out). One check took about 27 ms there (up to 255 ms for the first),
 on its own thread.
 """
 
@@ -75,6 +76,12 @@ class References:
         images = {k: v for k, v in images.items() if v is not None}
         return cls(images) if len(images) >= 2 else None
 
+    def scores(self, frame):
+        """{key: matching features} of a raw picture against every reference picture."""
+        with self._lock:  # one ORB object, used by every camera's check
+            live = _features(frame, self._orb)
+        return {k: _count(live, d) for k, d in self.des.items()}
+
     def verdict(self, frame, own_key):
         """("ok" | "swapped" | "unknown", best other key, matches with its own reference, matches with that one).
         frame: a raw picture from the camera filed under own_key. "ok": it matches its own reference (MIN_MATCHES or
@@ -82,9 +89,7 @@ class References:
         view changed), which can hide a swap."""
         if own_key not in self.des:
             return "unknown", None, 0, 0
-        with self._lock:  # one ORB object, used by every camera's check
-            live = _features(frame, self._orb)
-        scores = {k: _count(live, d) for k, d in self.des.items()}
+        scores = self.scores(frame)
         own = scores.pop(own_key)
         if not scores:
             return "unknown", None, own, 0
