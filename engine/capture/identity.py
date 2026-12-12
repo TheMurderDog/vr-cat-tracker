@@ -3,10 +3,17 @@ plugged back into each other's ports swap names, and each is then used with the 
 North and South swapped after all four were unplugged, and the cat's marker jumped around, with no warning).
 
 The room calibration saved one picture per camera (my_data/calibration/reference_<key>.png). A camera's picture
-now is compared with every camera's reference picture, by matching small corner-like features (OpenCV's ORB): the
-right one typically matched 70 to 360 features on the test setup and the others under 15. A camera whose picture
-matches another camera's reference picture far better than its own counts as swapped. When nothing matches well
-(dark room, a lot moved since the calibration), it says nothing: it can only notice a swap, not prove there's none.
+now is compared with every camera's reference picture, by matching small corner-like features (OpenCV's ORB) that
+agree on one view change. A camera whose picture matches another camera's reference picture far better than its own
+counts as swapped. When too little matches (dark room, or the view changed since the calibration) it can't tell, and
+says so: it can notice a swap, not prove there's none.
+
+Measured on the test setup's pictures (one per camera from 388 earlier sessions, 1,472 pictures, Dec 2026): no
+camera was called swapped; the most features a wrong reference matched was 21; the real North/South swap matched
+122 to 146. Its North reference picture often matched under 30 even with the right camera (the view had changed
+since the calibration), so North was "can't tell" most of the time; a swap with North was still caught from the
+other camera's side, and camera.py then marks both. One check took about 27 ms there (up to 255 ms for the first),
+on its own thread.
 """
 
 import threading
