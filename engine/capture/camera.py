@@ -53,6 +53,36 @@ def jpeg_blocky(frame):
     return edge / max(inside, 0.5)
 
 
+def grey_fill(frame):
+    """How much of the bottom of a picture is plain mid-grey, as a fraction of its height (0-1). When a camera's
+    picture loses data on the way (a loose plug, a failing cable), the JPEG decoder fills the rest with flat grey;
+    seen Dec 2026 on the test setup: the bottom third plain grey, with rows shifted sideways above it. A real room
+    is rarely one flat mid-grey across the whole width. Samples every 4th row and 8th column of the bottom half."""
+    h = frame.shape[0]
+    tail = frame[h // 2::4, ::8].astype(np.int16)
+    rows = tail.reshape(tail.shape[0], -1)
+    flat = (rows.std(axis=1) < 3.0) & (np.abs(rows.mean(axis=1) - 128) < 12)
+    if tail.ndim == 3:  # grey: the three colours alike
+        means = tail.mean(axis=1)
+        flat &= (means.max(axis=1) - means.min(axis=1)) < 6
+    run = 0
+    for f in flat[::-1]:  # flat rows counted up from the bottom
+        if not f:
+            break
+        run += 1
+    return run * 4 / h
+
+
+def row_tear(frame):
+    """How sharply one row differs from the next, at the worst row, against the usual step between rows (median):
+    rows shifted sideways (data lost mid-picture) make one row boundary differ all the way across. Good pictures
+    stay low; a real straight edge across the whole picture is rare from these mounts. Green channel, every 4th
+    column."""
+    g = (frame[:, ::4, 1] if frame.ndim == 3 else frame[:, ::4]).astype(np.int16)
+    d = np.abs(np.diff(g, axis=0)).mean(axis=1)
+    return float(d.max() / max(float(np.median(d)), 0.5))
+
+
 UNPLUG_AFTER_S = 2.0    # no new frame for this long: the camera is treated as unplugged, and its device released
 RESCAN_EVERY_S = 2.0    # while unplugged, how often Windows' device list is checked for it (off the frame loop)
 
