@@ -13,11 +13,14 @@ import threading
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 MIN_MATCHES = 30   # another camera's reference has to match at least this many features...
 TIMES = 3.0        # ...and this many times more than its own, before a camera counts as swapped
-SIDE = 640         # pictures are compared at this width (about 20 ms per comparison)
+SIDE = 640         # pictures are compared at this width
+FEATURES = 1500    # ORB features per picture
 RATIO = 0.75       # a feature match counts only when clearly better than the next best (Lowe's ratio test)
+RANSAC_PX = 5.0    # ...and only when it fits one consistent view change with the others (a homography, RANSAC)
 
 
 def _features(img, orb):
@@ -27,24 +30,35 @@ def _features(img, orb):
     h, w = gray.shape[:2]
     if w > SIDE:
         gray = cv2.resize(gray, (SIDE, int(round(h * SIDE / w))), interpolation=cv2.INTER_AREA)
-    _, des = orb.detectAndCompute(gray, None)
-    return des
+    kp, des = orb.detectAndCompute(gray, None)
+    if des is None:
+        return None
+    return np.float32([k.pt for k in kp]), des
 
 
-def _count(des_a, des_b):
-    if des_a is None or des_b is None or len(des_a) < 2 or len(des_b) < 2:
+def _count(a, b):
+    """Features of a that match b and agree on one view change: chance matches between two different views rarely
+    agree, so this separates the right reference from the others more clearly than a plain match count."""
+    if a is None or b is None or len(a[1]) < 2 or len(b[1]) < 2:
         return 0
-    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(des_a, des_b, k=2)
-    return sum(1 for p in pairs if len(p) == 2 and p[0].distance < RATIO * p[1].distance)
+    pairs = cv2.BFMatcher(cv2.NORM_HAMMING).knnMatch(a[1], b[1], k=2)
+    good = [p[0] for p in pairs if len(p) == 2 and p[0].distance < RATIO * p[1].distance]
+    if len(good) < 8:
+        return 0
+    src = a[0][[m.queryIdx for m in good]]
+    dst = b[0][[m.trainIdx for m in good]]
+    _, inliers = cv2.findHomography(src, dst, cv2.RANSAC, RANSAC_PX)
+    return 0 if inliers is None else int(inliers.sum())
 
 
 class References:
     """Every camera's reference picture, by calibration key. images: {key: picture} (raw, as the camera sends it)."""
 
     def __init__(self, images):
-        self._orb = cv2.ORB_create(1000)
+        self._orb = cv2.ORB_create(FEATURES)
         self._lock = threading.Lock()
         self.des = {k: _features(img, self._orb) for k, img in images.items() if img is not None}
+        self.cams = []  # the cameras checked against these (open_cameras): a swap marks both cameras in it
 
     @classmethod
     def load(cls, folder, keys):
@@ -56,7 +70,9 @@ class References:
 
     def verdict(self, frame, own_key):
         """("ok" | "swapped" | "unknown", best other key, matches with its own reference, matches with that one).
-        frame: a raw picture from the camera filed under own_key."""
+        frame: a raw picture from the camera filed under own_key. "ok": it matches its own reference (MIN_MATCHES or
+        more) and no other clearly better; "unknown": too few matches to tell (dark, a weak reference picture, or the
+        view changed), which can hide a swap."""
         if own_key not in self.des:
             return "unknown", None, 0, 0
         with self._lock:  # one ORB object, used by every camera's check
@@ -68,4 +84,4 @@ class References:
         best = max(scores, key=scores.get)
         if scores[best] >= MIN_MATCHES and scores[best] >= TIMES * max(own, 1):
             return "swapped", best, own, scores[best]
-        return "ok", best, own, scores[best]
+        return ("ok" if own >= MIN_MATCHES else "unknown"), best, own, scores[best]

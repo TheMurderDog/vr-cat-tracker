@@ -311,6 +311,8 @@ class Camera:
         self.looks_like = None   # while state is "swapped": the name of the camera its picture looks like
         self._id_due = None      # time.monotonic() of its next identity check (None: none due)
         self._id_busy = False
+        self._partner = None     # the camera it looks like, marked swapped along with it
+        self._pair_of = None     # set on that camera: the one whose check marked it (it follows that one's checks)
 
     # ---- setup --------------------------------------------------------------
 
@@ -523,7 +525,8 @@ class Camera:
             pass
         self.cap = None
         self._unclaim()
-        self.looks_like = None
+        self.looks_like, self._pair_of = None, None
+        self._release_partner()
         was, why_not, wait = self.device_id, None, 0.0 if reopen else RESCAN_EVERY_S
         while not self._stop.wait(wait):
             wait = RESCAN_EVERY_S
@@ -659,23 +662,49 @@ class Camera:
                 self.looks_like, self.state = other, "swapped"
                 with self._lock:
                     self.events.append(("swapped", time.monotonic()))
+                partner = next((c for c in getattr(self.identity, "cams", []) if c is not self and c.name == other),
+                               None)
                 self.log.warning(
-                    "%s looks like the %s camera (%d features match %s's calibration picture, %d match its own): its "
-                    "picture isn't used. Two cameras may be in each other's USB ports: swap their cables back, or run "
+                    "%s looks like the %s camera (%d features match %s's calibration picture, %d match its own): %s. "
+                    "Two cameras may be in each other's USB ports: swap their cables back, or run "
                     "1_connect_cameras\\1_set_up_cameras.bat to say which camera is which", self.name, other, best_n,
-                    other, own_n)
-            elif verdict != "swapped" and self.state == "swapped":
+                    other, own_n,
+                    f"neither its picture nor {other}'s is used" if partner is not None and partner.state == "ok"
+                    else "its picture isn't used")
+                if partner is not None and partner.state == "ok":
+                    # the camera filed as `other` is very likely this one's (whose reference may be too weak to
+                    # show it): neither is used until this one looks like itself again
+                    partner.looks_like, partner.state, partner._pair_of, partner._id_due = self.name, "swapped", self, None
+                    with partner._lock:
+                        partner.events.append(("swapped", time.monotonic()))
+                    self._partner = partner
+            elif verdict != "swapped" and self.state == "swapped" and self._pair_of is None:
                 self.looks_like, self.state = None, "ok"
                 with self._lock:
                     self.events.append(("back", time.monotonic()))
                 self.log.info("%s looks like itself again (%d features match its calibration picture)", self.name,
                               own_n)
+                self._release_partner()
             elif verdict == "ok":
                 self.log.info("%s looks like itself (%d features match its calibration picture, at most %d another's)",
                               self.name, own_n, best_n)
-            self._id_due = time.monotonic() + ID_RECHECK_S if self.state == "swapped" else None
+            elif verdict == "unknown":
+                self.log.info("%s: can't tell from its picture whether it's the right camera (%d features match its "
+                              "calibration picture, at most %d another's): going by its USB port", self.name, own_n,
+                              best_n)
+            self._id_due = (time.monotonic() + ID_RECHECK_S if self.state == "swapped" and self._pair_of is None
+                            else None)
         finally:
             self._id_busy = False
+
+    def _release_partner(self):
+        """This camera no longer looks swapped (or went away): the camera it marked is checked on its own again."""
+        partner, self._partner = self._partner, None
+        if partner is not None and partner._pair_of is self and partner.state == "swapped":
+            partner.looks_like, partner._pair_of, partner.state = None, None, "ok"
+            partner._id_due = time.monotonic() + ID_SETTLE_S
+            with partner._lock:
+                partner.events.append(("back", time.monotonic()))
 
     def _same_as_another(self, gray, now):
         """True once its picture has matched another open camera's for TWIN_S: two cameras opened as one (see
@@ -935,6 +964,8 @@ def open_cameras(cfg, log, on_open=None, identity=True):
             continue
         cam = Camera(slot, device_id, c, rotation, path=paths.get(slot))
         cam.identity, cam.key_names = refs, dict(zip(camera_keys(c), camera_names(c)))
+        if refs is not None:
+            refs.cams.append(cam)
         if slot in problems:
             log.warning("%s; starting without it: it joins when it's there", problems[slot])
             cam.state = "missing"

@@ -53,8 +53,11 @@ def verdicts():
         assert own >= 3 * max(other, 1), (n, own, other)
     v, best, own, other = refs.verdict(now_view(ROOMS["South"], 7), "North")  # North's port has the South camera
     assert (v, best) == ("swapped", "South"), (v, best, own, other)
-    dark = np.full((H, W, 3), 6, np.uint8)  # a dark room matches nothing: it says nothing either way
-    assert refs.verdict(dark, "North")[0] == "ok"
+    weak = References({**ROOMS, "North": (cv2.GaussianBlur(ROOMS["North"], (0, 0), 9) * 0.3 + 60).astype(np.uint8)})
+    v, best, own, other = weak.verdict(now_view(ROOMS["North"], 3), "South")  # South's port has the North camera
+    assert v == "unknown", ("too few matches either way: it can't tell", v, best, own, other)
+    dark = np.full((H, W, 3), 6, np.uint8)  # a dark room matches nothing: it can't tell, and flags nothing
+    assert refs.verdict(dark, "North")[0] == "unknown"
     assert refs.verdict(ROOMS["North"], "Garage")[0] == "unknown", "a camera without a reference picture"
     assert References.load(tempfile.mkdtemp(), NAMES) is None, "no room calibration yet: no check"
 
@@ -95,6 +98,10 @@ def swapped_camera_is_not_used():
     folder = Path(tempfile.mkdtemp())
     for n, img in ROOMS.items():
         cv2.imwrite(str(folder / f"reference_{n}.png"), img)
+    # North's reference picture is a poor one (seen on the test PC: few features match even with the right camera),
+    # so the camera filed as South (really North's) can't be caught by its own check: marking both catches it
+    weak = cv2.GaussianBlur(ROOMS["North"], (0, 0), 9)
+    cv2.imwrite(str(folder / "reference_North.png"), (weak * 0.3 + 60).astype(np.uint8))
     cfg = {"cameras": {"backend": "any", "ids": [0, 1, 2, 3], "names": NAMES, "width": W, "height": H, "fps": 30,
                        "fourcc": "MJPG", "open_delay_s": 0.0},
            "calibration": {"dir": str(folder)}}
@@ -112,7 +119,7 @@ def swapped_camera_is_not_used():
             time.sleep(0.05)
         assert by["North"].state == "swapped" and by["North"].looks_like == "South", (by["North"].state,
                                                                                       by["North"].looks_like)
-        assert by["South"].state == "swapped" and by["South"].looks_like == "North"
+        assert by["South"].state == "swapped" and by["South"].looks_like == "North"  # marked along with North
         time.sleep(0.6)  # West and East were checked too, and look like themselves
         assert by["West"].state == "ok" and by["East"].state == "ok", (by["West"].state, by["East"].state)
         item = by["North"].latest()
