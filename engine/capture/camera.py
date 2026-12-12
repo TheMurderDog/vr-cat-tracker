@@ -53,6 +53,52 @@ def jpeg_blocky(frame):
     return edge / max(inside, 0.5)
 
 
+def row_tear(frame):
+    """How sharply one row of a picture differs from the next, at the worst row, against the usual step between rows
+    (median). When a picture loses data on the way (a loose plug, a failing cable), the rest of it is shifted
+    sideways or left grey, so one row boundary differs all the way across. Measured on the test setup's saved
+    pictures (Dec 2026, saved JPEGs): 19 broken ones 14 to 45, 1,706 good ones at most 4.5. Every 2nd row and 16th
+    column of the green channel: about 0.1 ms for a 1280x720 picture."""
+    g = (frame[::2, ::16, 1] if frame.ndim == 3 else frame[::2, ::16]).astype(np.int16)
+    d = np.abs(np.diff(g, axis=0)).mean(axis=1)
+    return float(d.max() / max(float(np.median(d)), 0.5))
+
+
+TEAR_LIMIT = 10.0     # row_tear at or over this: the picture is broken, and dropped like a blocky one...
+TEAR_OVER_USUAL = 3.0  # ...and at least this many times the camera's usual row_tear (see TearCheck)
+
+
+class TearCheck:
+    """One camera's torn-picture check. A room with a sharp straight edge across the whole view (a wall meeting the
+    floor, seen level) can score over TEAR_LIMIT in every picture; so a picture counts as torn only when it is also
+    well over what this camera usually scores (the median of its last 60 pictures, torn ones included: they are
+    rare). Nothing counts as torn for the first 20 pictures. Limit: a camera whose pictures are torn more often than
+    not raises its own median, and its torn pictures then pass."""
+
+    def __init__(self):
+        self.recent = collections.deque(maxlen=60)
+        self.seen = 0
+        self.usual = None
+
+    def __call__(self, frame):
+        v = row_tear(frame)
+        self.recent.append(v)
+        self.seen += 1
+        if self.seen >= 20 and self.seen % 10 == 0:  # the median, refreshed every 10th picture
+            self.usual = float(np.median(self.recent))
+        return self.usual is not None and v >= max(TEAR_LIMIT, TEAR_OVER_USUAL * self.usual)
+
+
+def damaged(frame, blocky_limit=None, tear=None):
+    """Why a picture is too damaged to use ("blocky" or "torn"), or None. blocky_limit: cameras.blocky_limit;
+    tear: the camera's TearCheck (without one, only the blocky check runs)."""
+    if jpeg_blocky(frame) > (BLOCKY_LIMIT if blocky_limit is None else blocky_limit):
+        return "blocky"
+    if tear is not None and tear(frame):
+        return "torn"
+    return None
+
+
 UNPLUG_AFTER_S = 2.0    # no new frame for this long: the camera is treated as unplugged, and its device released
 RESCAN_EVERY_S = 2.0    # while unplugged, how often Windows' device list is checked for it (off the frame loop)
 
@@ -115,6 +161,7 @@ class CameraStats:
         self.read_failures = 0
         self.duplicates = 0  # repeated frames the backend returned; not counted as frames
         self.broken = 0  # frames dropped because their bottom was damaged (see jpeg_blocky); not counted as frames
+        self.torn = 0    # of those, the ones torn (rows shifted or a grey bottom, see row_tear): cable or plug trouble
         self.max_gap_ms = 0.0
         self.first_ns = None
         self.last_ns = None
@@ -303,6 +350,7 @@ class Camera:
         self._speed_told = False  # the speed it really gives is logged once, after its first 2 s
         self.frame_hook = None  # optional fn(frame, t_ns) called on the capture thread for every new frame
         self.blocky_limit = float(cam_cfg.get("blocky_limit", BLOCKY_LIMIT))  # frames damaged on the way are dropped
+        self.tear = TearCheck()  # torn pictures (a loose plug or cable) are dropped too
         self.state = "ok"     # "ok", or "unplugged" while it waits to come back by itself
         self.events = []      # ("unplugged" or "back", time): tools that speak say it once (pop_events)
         self.unplug_after_s = float(cam_cfg.get("unplug_after_s", UNPLUG_AFTER_S))
@@ -627,12 +675,16 @@ class Camera:
                 continue
             prev_sig = sig
             last_new = time.monotonic()
-            if jpeg_blocky(frame) > self.blocky_limit:  # damaged on the way (USB): never passed on to anything
+            why = damaged(frame, self.blocky_limit, self.tear)
+            if why:  # damaged on the way (USB): never passed on to anything
                 st.broken += 1
+                if why == "torn":
+                    st.torn += 1
                 if st.broken in (1, 10, 100) or st.broken % 1000 == 0:
-                    self.log.warning("%s: %d damaged frames dropped so far (blocky bottom: short of USB bandwidth? "
-                                     "Try a USB port on another controller, not a hub shared with another camera)",
-                                     self.name, st.broken)
+                    self.log.warning("%s: %d damaged frames dropped so far (%d of them torn: rows shifted or a grey "
+                                     "bottom). Blocky: short of USB bandwidth? Try a USB port on another controller, "
+                                     "not a hub shared with another camera. Torn: check its cable and plugs are "
+                                     "pushed in firmly, and try another cable", self.name, st.broken, st.torn)
                 continue
             small = cv2.resize(frame, (32, 24), interpolation=cv2.INTER_AREA)
             gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
