@@ -20,6 +20,19 @@ Each loop of `cat_tracker.run`:
    cameras sending nearly the same picture for 1 s are both reopened. Tested with a pretend camera list
    (`tests/test_camera_renumber.py`); the setup screen (`tools/camera_setup.py`) has its own reconnect code and
    doesn't use this yet.
+   **Which camera is which.** The cameras are often identical, so a device path names a USB port, not a camera: two
+   cameras plugged back into each other's ports swap names, and each is used with the other's calibration (seen on
+   the test setup: North and South swapped, and the marker jumped around). `capture.identity` compares each
+   camera's picture with every camera's room calibration picture (`reference_<key>.png`), counting ORB feature
+   matches that agree on one view change, 2 s after it opens or comes back (on its own thread). If another camera's
+   picture matches at least 30 and 3 times more than its own, and that camera's picture doesn't clearly match its
+   own reference better than this one's, the two are in each other's USB ports: for that run each is opened on the
+   other's device (`_fix_swap`; the settings file isn't changed, once per pair per run) and the log and voice say so.
+   Otherwise it is "swapped": its picture isn't used (the unplugged-style picture says which camera it looks like),
+   nor the other camera's unless that one clearly looks like itself, and it's checked again every 30 s. With
+   too few matches (dark room, the view changed since the calibration) the log says it can't tell, so it can notice a
+   swap but can't rule one out. Measured on the test setup's pictures in `capture/identity.py`. The room calibration
+   turns it off, since it makes those pictures.
    **Frame rate.** Setup, preview, calibration and, by default, the tracker (`settings/cat_tracker.yaml`
    `cameras.fps: full`) all open the cameras at `settings/cameras.yaml`'s `cameras.fps`. Each camera logs once what
    it really gives ("asked 30 fps, the camera gives 122; keeping 122"): many cameras ignore the asked speed and send
