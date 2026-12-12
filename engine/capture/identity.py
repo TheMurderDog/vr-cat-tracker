@@ -8,13 +8,14 @@ agree on one view change. A camera whose picture matches another camera's refere
 counts as swapped. When too little matches (dark room, or the view changed since the calibration) it can't tell, and
 says so: it can notice a swap, not prove there's none.
 
-Measured on the test setup's pictures (one per camera from 388 earlier sessions, 1,472 pictures, Dec 2026): no
-camera was called swapped; the most features a wrong reference matched was 21; the real North/South swap matched
-122 to 146. Its North reference picture often matched under 30 even with the right camera (the view had changed
-since the calibration), so North was "can't tell" most of the time; a swap with North was still caught from the
-other camera's side. camera.py then uses the two the right way round for that run (or, when that isn't clear,
-leaves both out). One check took about 27 ms there (up to 255 ms for the first),
-on its own thread.
+Measured on the test setup's pictures (one per camera from 388 earlier sessions, 1,472 pictures, Dec 2026), at
+full width (1280): no camera was called swapped; the most features a wrong reference matched was 15; the 87 pictures
+from two real mix-ups (North and South in each other's ports, and North's camera filed as South with North left out)
+matched the other camera's picture 25 to 161, and 86 of them counted as swapped. North's reference picture is a weak
+one (median 74 matches with the right camera, 12 of 368 under 30), so North is sometimes "can't tell"; a swap with
+North is then still caught from the other camera's side. At 640 wide, North's median was 19 and only 50 of the 87
+were caught. camera.py then uses the two the right way round for that run (or, when that isn't clear, leaves both
+out). One check took about 48 ms there (at most about 100 ms), on its own thread.
 """
 
 import threading
@@ -25,7 +26,7 @@ import numpy as np
 
 MIN_MATCHES = 30   # another camera's reference has to match at least this many features...
 TIMES = 3.0        # ...and this many times more than its own, before a camera counts as swapped
-SIDE = 640         # pictures are compared at this width
+SIDE = 1280        # pictures are compared at this width at most (640 missed most mix-ups with a weak reference)
 FEATURES = 1500    # ORB features per picture
 RATIO = 0.75       # a feature match counts only when clearly better than the next best (Lowe's ratio test)
 RANSAC_PX = 5.0    # ...and only when it fits one consistent view change with the others (a homography, RANSAC)
