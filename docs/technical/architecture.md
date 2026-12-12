@@ -23,11 +23,13 @@ Each loop of `cat_tracker.run`:
    **Which camera is which.** The cameras are often identical, so a device path names a USB port, not a camera: two
    cameras plugged back into each other's ports swap names, and each is used with the other's calibration (seen on
    the test setup: North and South swapped, and the marker jumped around). `capture.identity` compares each
-   camera's picture with every camera's room calibration picture (`reference_<key>.png`) by ORB feature matches, 2 s
-   after it opens or comes back. If another camera's picture matches at least 30 features and 3 times more than its
-   own, it is "swapped": its picture isn't used (the unplugged-style picture says which camera it looks like) and it's
-   checked again every 30 s. When nothing matches well (dark room, the view changed a lot) it says nothing, so it
-   can notice a swap but can't rule one out. The room calibration turns it off, since it makes those pictures.
+   camera's picture with every camera's room calibration picture (`reference_<key>.png`), counting ORB feature
+   matches that agree on one view change, 2 s after it opens or comes back (on its own thread). If another camera's
+   picture matches at least 30 and 3 times more than its own, it is "swapped": neither its picture nor that camera's
+   is used (the unplugged-style picture says which camera it looks like), and it's checked again every 30 s. With
+   too few matches (dark room, the view changed since the calibration) the log says it can't tell, so it can notice a
+   swap but can't rule one out. Measured on the test setup's pictures in `capture/identity.py`. The room calibration
+   turns it off, since it makes those pictures.
    **Frame rate.** Setup, preview, calibration and, by default, the tracker (`settings/cat_tracker.yaml`
    `cameras.fps: full`) all open the cameras at `settings/cameras.yaml`'s `cameras.fps`. Each camera logs once what
    it really gives ("asked 30 fps, the camera gives 122; keeping 122"): many cameras ignore the asked speed and send
