@@ -204,7 +204,12 @@ def one_camera_in_a_wrong_place_is_left_out():
     import logging
     order = [PORTS[n] for n in NAMES]
     devices.list_devices = lambda: [("HD USB Camera", pth) for pth in order]
-    PretendCapture.SHOWN = {0: ROOMS["West"], 1: ROOMS["West"], 2: ROOMS["South"], 3: ROOMS["East"]}
+    # from a little to the side and turned (two cameras sending the very same picture count as one camera opened
+    # twice, a different check: see test_camera_renumber)
+    turn = cv2.getRotationMatrix2D((W / 2, H / 2), 3, 1.05)
+    turn[0, 2] += 30
+    nearly_west = cv2.warpAffine(ROOMS["West"], turn, (W, H), borderMode=cv2.BORDER_REFLECT)
+    PretendCapture.SHOWN = {0: nearly_west, 1: ROOMS["West"], 2: ROOMS["South"], 3: ROOMS["East"]}
     camera._FIXED.clear()
     folder = Path(tempfile.mkdtemp())
     for n, img in ROOMS.items():
